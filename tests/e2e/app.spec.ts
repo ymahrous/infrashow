@@ -62,11 +62,11 @@ const faults = (p: Page) => p.evaluate(async () => {
 const SCREENS = [[240, 320], [280, 653], [320, 568], [360, 740], [390, 844], [430, 932], [568, 320], [844, 390], [600, 960], [768, 1024], [820, 1180], [899, 700], [900, 700], [1024, 600], [1280, 720], [1366, 768], [1440, 900], [1920, 1080], [2560, 1440], [3440, 1440], [3840, 2160]];
 test('every page fits from folded phones to 4K monitors', async ({ page }) => {
   test.slow(); await open(page, [photo('a.png'), photo('b.png', 320, 480, 2)]); await page.locator('summary').first().click();
-  for (const path of ['./', './history', './behind-the-scenes']) { if (path !== './') await page.goto(path); await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  for (const path of ['./', './history', './behind-the-scenes', './near-infrared-photography', './faq', './about']) { if (path !== './') await page.goto(path); await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     for (const [width, height] of SCREENS) { await page.setViewportSize({ width, height }); expect(await faults(page), `${path} at ${width} x ${height}`).toEqual([]); } }
 });
 test('text can be doubled in size without breaking the layout', async ({ page }) => {
-  for (const path of ['./', './behind-the-scenes']) for (const width of [390, 768, 1366]) { await page.setViewportSize({ width, height: 800 }); await page.goto(path); await page.evaluate(() => { document.documentElement.style.fontSize = '32px'; }); expect((await faults(page)).filter(f => !f.startsWith('small')), `${path} at ${width}`).toEqual([]); }
+  for (const path of ['./', './behind-the-scenes', './near-infrared-photography', './faq']) for (const width of [390, 768, 1366]) { await page.setViewportSize({ width, height: 800 }); await page.goto(path); await page.evaluate(() => { document.documentElement.style.fontSize = '32px'; }); expect((await faults(page)).filter(f => !f.startsWith('small')), `${path} at ${width}`).toEqual([]); }
 });
 test('the bundled fonts load and are used', async ({ page }) => {
   await page.goto('./behind-the-scenes'); await page.evaluate(() => document.fonts.ready.then(() => 0)); const loaded = await page.evaluate(() => [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replace(/["']/g, '')));
