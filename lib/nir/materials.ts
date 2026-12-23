@@ -18,9 +18,9 @@ export const KS = (R: number) => (1 - R) ** 2 / (2 * R), RKS = (k: number) => 1 
 /* ---- families of physically generated spectra; each pixel picks the best colour match ---- */
 export const fam: Record<string, () => number[][]> = {
   foliage() { const out: number[][] = [];
-    const chl = lam.map(l => .9 * gauss(l, 435, 28) + .75 * gauss(l, 475, 22) + .16 * gauss(l, 560, 60) + .42 * gauss(l, 630, 26) + 1 * gauss(l, 675, 14) + .1 * gauss(l, 700, 12));
-    for (const c of [.3, .8, 1.6, 3, 5, 8, 13, 20]) for (const br of [0, .15, .5, 1.5]) for (const y of [0, .8])
-      out.push(lam.map((l, i) => .018 + .62 * RKS(c * chl[i] + br * Math.exp(-(l - 500) / 75) + y * gauss(l, 450, 35) * 3 + .025 + .12 * water[i])));
+    const chl = lam.map(l => .9 * gauss(l, 435, 28) + .75 * gauss(l, 475, 22) + .47 * gauss(l, 560, 60) + .42 * gauss(l, 630, 26) + 1 * gauss(l, 675, 14) + .061 * gauss(l, 700, 12));
+    for (const c of [.3, .6, 1, 1.6, 2.5, 4, 6, 9, 14, 20]) for (const br of [0, .15, .5, 1.5]) for (const y of [0, .8])
+      out.push(lam.map((l, i) => .021 + .768 * RKS(c * chl[i] + br * Math.exp(-(l - 500) / 75) + y * gauss(l, 450, 35) * 3 + .2 + .12 * water[i])));
     return out; },
   skin() { const out: number[][] = []; // two layers: melanin filter over scattering dermis (Jacques)
     for (const m of [.01, .025, .045, .07, .11, .16, .23, .32, .43]) for (const b of [.002, .006, .012, .025, .05, .09])
@@ -44,7 +44,10 @@ export const fam: Record<string, () => number[][]> = {
     for (const k of [.1, .3, .7, 1.5, 3, 6, 12]) for (const w of [60, 85, 120]) out.push(lam.map((l, i) => .92 * RKS(.05 + k * Math.exp(-(l - 500) / w) + .06 * water[i])));
     return out; }
 };
-export const FAM: Record<string, {R: number[]; c: number[]}[]> = {}; for (const k in fam) FAM[k] = fam[k]().map(R => ({R, c: rgbOf(R)}));
+// `p` makes brown, drying leaves a slightly less likely match than green ones of the same hue
+export const FAM: Record<string, {R: number[]; c: number[]; p: number}[]> = {}; for (const k in fam) FAM[k] = fam[k]().map((R, i) => ({R, c: rgbOf(R), p: k === 'foliage' ? .023 * [0, .15, .5, 1.5][(i >> 1) % 4] : 0}));
+// how strongly brightness, not only hue, guides the match
+const BRIGHT: Record<string, number> = {skin: .006, foliage: .0063};
 
 /* visible K/S from pixel colour, then the colourant's own behaviour past 680 nm */
 export const kmTail: Record<string, (l: number, kr: number, km: number, kmin: number) => number> = {
@@ -66,7 +69,7 @@ export const M = MATS.length, IX: Record<string, number> = Object.fromEntries(MA
 export function fit(id: string, r: number, g: number, b: number) { // best chromatic match; brightness left over is shading
   const s = r + g + b + 1e-6; let best = 1e9, bi = 0;
   FAM[id].forEach((f, i) => { const t = f.c[0] + f.c[1] + f.c[2];
-    const d = (r / s - f.c[0] / t) ** 2 + (g / s - f.c[1] / t) ** 2 + (b / s - f.c[2] / t) ** 2 + (id === 'skin' ? .006 * Math.log(s / t) ** 2 : 0); if (d < best) { best = d; bi = i; } });
+    const d = (r / s - f.c[0] / t) ** 2 + (g / s - f.c[1] / t) ** 2 + (b / s - f.c[2] / t) ** 2 + f.p + (BRIGHT[id] ?? 0) * Math.log(s / t) ** 2; if (d < best) { best = d; bi = i; } });
   const f = FAM[id][bi]; return [bi, s / (f.c[0] + f.c[1] + f.c[2])];
 }
 export function curve(id: string, r: number, g: number, b: number): number[] { // full 400-1050 nm reflectance for one colour
