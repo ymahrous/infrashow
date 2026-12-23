@@ -14,7 +14,8 @@
     "test:nir": "npm run test:build && node --test \".test-build/tests/nir/*.test.js\"",
     "test:unit": "npm run test:build && node --test \".test-build/tests/unit/*.test.js\"",
     "test:standalone": "node scripts/check-standalone.mjs",
-    "test": "npm run typecheck && npm run test:standalone && npm run test:nir && npm run test:unit"
+    "test": "npm run typecheck && npm run test:standalone && npm run test:nir && npm run test:unit",
+    "build:site": "node scripts/build-site.mjs"
   },
   "dependencies": {
     "next": "^16.5.3",
