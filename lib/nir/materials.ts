@@ -36,9 +36,9 @@ export const fam: Record<string, () => number[][]> = {
     for (const f of [.03, .1, .3, .8]) for (const d of [30, 120, 400]) for (const g of [0, .5, 1.5])
       out.push(lam.map((l, i) => f * .3 * (1 + (l / 550) ** -3) / 2 + .25 * Math.exp(-2 * d * water[i]) * Math.exp(-g * Math.exp(-(l - 440) / 60))));
     return out; },
-  stone() { const out: number[][] = []; // charge-transfer edge of iron oxides
+  stone() { const out: number[][] = []; // charge-transfer edge of iron oxides, then the slow near-infrared rise of soils
     for (const a of [0, .12, .25, .4, .6, .8]) for (const c of [470, 520, 560, 590]) for (const s of [-.12, 0])
-      out.push(lam.map(l => .5 * (1 - a + a / (1 + Math.exp(-(l - c) / 32))) * (1 + s * (l - 550) / 450) * (1 - .05 * a * gauss(l, 880, 45))));
+      out.push(lam.map(l => .5 * (1 - a + a / (1 + Math.exp(-(l - c) / 32))) * (1 + s * (l - 550) / 450) * (1 + .9 * a / (a + .25) * Math.max(0, Math.min(l, 1000) - 650) / 300) * (1 - .05 * a * gauss(l, 880, 45))));
     return out; },
   wood() { const out: number[][] = []; // lignin and tannin absorption decays with wavelength
     for (const k of [.1, .3, .7, 1.5, 3, 6, 12]) for (const w of [60, 85, 120]) out.push(lam.map((l, i) => .92 * RKS(.05 + k * Math.exp(-(l - 500) / w) + .06 * water[i])));
