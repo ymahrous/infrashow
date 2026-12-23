@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 
 const base = (process.env.SITE_BASE_PATH ?? '').replace(/\/+$/, ''), port = Number(process.env.PORT ?? 4173), root = join(process.cwd(), 'out');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain', '.ico': 'image/x-icon' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain', '.ico': 'image/x-icon', '.png': 'image/png', '.xml': 'application/xml', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' };
 createServer(async (q, r) => {
   const path = decodeURIComponent(new URL(q.url, 'http://x').pathname), send = (code, body, type) => { r.writeHead(code, { 'Content-Type': type }); r.end(body); };
   if (path === base || path.startsWith(base + '/')) { const rel = normalize(path.slice(base.length) || '/').replace(/[/\\]+$/, '');
