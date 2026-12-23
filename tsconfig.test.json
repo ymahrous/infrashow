@@ -1,0 +1,4 @@
+{
+  "compilerOptions": { "target": "ES2022", "lib": ["dom", "dom.iterable", "esnext"], "types": ["node"], "strict": true, "skipLibCheck": true, "module": "commonjs", "moduleResolution": "node10", "esModuleInterop": true, "resolveJsonModule": true, "jsx": "react-jsx", "rootDir": ".", "outDir": ".test-build" },
+  "include": ["lib/**/*.ts", "tests/nir/*.ts", "tests/unit/*.ts"]
+}

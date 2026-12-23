@@ -9,7 +9,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:build": "node scripts/clean.mjs && tsc -p tsconfig.test.json",
+    "test:nir": "npm run test:build && node --test \".test-build/tests/nir/*.test.js\""
   },
   "dependencies": {
     "next": "^16.5.3",
