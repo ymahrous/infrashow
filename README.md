@@ -1,4 +1,6 @@
-# NIR camera simulator
+# Infrashow
+
+Near-infrared camera simulator.
 
 Turns an ordinary colour photo into a physically simulated near-infrared photo.
 Everything runs in the page: there are no API keys, environment variables, server

@@ -180,4 +180,4 @@ jobs:
           URL: ${{ steps.deploy.outputs.page_url }}
         run: |
           curl --fail --silent --show-error --location --retry 8 --retry-delay 10 --retry-all-errors "$URL" -o page.html
-          grep -q "NIR camera simulator" page.html
+          grep -q "Infrashow" page.html

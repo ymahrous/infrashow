@@ -6,7 +6,7 @@ import { CSP } from '@/lib/csp';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: { default: 'NIR camera simulator', template: '%s | NIR camera' },
+  title: { default: 'Infrashow | Near-infrared camera simulator', template: '%s | Infrashow' },
   description: 'Turn ordinary colour photos into physically simulated near-infrared photos, one at a time or in batches, entirely in your browser.'
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: [{ media: '(prefers-color-scheme: light)', color: '#ffffff' }, { media: '(prefers-color-scheme: dark)', color: '#111012' }] };

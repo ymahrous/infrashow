@@ -50,7 +50,7 @@ export default function Simulator() {
 
   return (
     <div className={drop ? 'drop' : undefined}>
-      <div className="wrap title"><h1>NIR camera simulator</h1>{photo && <div className="row">{picker('file', 'Add photos')}
+      <div className="wrap title"><h1>Near-infrared camera simulator</h1>{photo && <div className="row">{picker('file', 'Add photos')}
         {many && <button type="button" disabled={!!job} onClick={() => w.save(photo.id)}>Save this photo</button>}
         <button type="button" className="main" disabled={!!job} onClick={() => many ? w.saveAll() : w.save(photo.id)}>{many ? `Download all ${photos.length} as ZIP` : 'Save photo'}</button></div>}</div>
       <div className="wrap app">
