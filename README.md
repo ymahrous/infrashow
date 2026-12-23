@@ -18,6 +18,7 @@ photographs it with a modelled silicon camera. Everything runs in the browser an
 - **Batches of up to 60 photos,** with a preview of each and one ZIP download
 - **Correctable materials:** relabel any area of a photo by tapping or painting
 - **History and usage** kept in the browser, with settings you can reuse
+- **Works on any screen,** from folded phones to 4K monitors, in light and dark themes
 - **Private by design:** no accounts, keys, trackers, server routes or outside services
 
 ## Quick start
@@ -76,7 +77,7 @@ Sources and caveats are in [tests/reference/SOURCES.md](tests/reference/SOURCES.
 
 | Path | Contents |
 | --- | --- |
-| `app/` | Pages, layout and styles |
+| `app/` | Pages, layout, styles and bundled fonts |
 | `components/` | Interface. `Workspace.tsx` holds open photos, settings and the background queue |
 | `lib/nir/` | The simulation: optics, materials, photo analysis and rendering |
 | `lib/` | Presets, export, ZIP writer and history |
@@ -101,6 +102,11 @@ Publishing is off until you turn it on in the repository settings:
 3. **Custom domain only:** add `SITE_BASE_PATH` with the value `/`.
 
 To block unchecked merges, protect `main` and require "All checks passed".
+
+## Fonts
+
+The fonts are bundled, so no page view contacts a font service. All three use the SIL Open Font License, included in
+[app/fonts](app/fonts): Krona One for headings, Atkinson Hyperlegible Next for text and STIX Two Text for equations.
 
 ## Copyright
 

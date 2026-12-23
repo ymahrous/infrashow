@@ -19,7 +19,7 @@ If only some browsers are installed, add one, such as `npx playwright test --pro
 
 ## Rules that must hold
 
-1. **Nothing leaves the browser.** No API routes, network calls, keys, workers, trackers or web fonts.
+1. **Nothing leaves the browser.** No API routes, network calls, keys, workers, trackers or fonts from outside.
    `npm run test:standalone` enforces this for `app/`, `components/` and `lib/`.
 2. **Only `next`, `react` and `react-dom` at runtime.** Ask before adding any package.
 3. **Never loosen a test limit or edit reference data to make a test pass.** Fix the model, or explain the
@@ -68,7 +68,12 @@ photo -> readPixels -> analyse -> matte ----------> reflect -> expose -> canvas
 - TypeScript in strict mode. Match the compact style of the surrounding code.
 - Interface text: plain, short, sentence case, British spelling.
 - Every control needs a label, keyboard access, a visible focus state and a target of about 44 px.
-- Layouts must work from 320 to 2,560 px wide, in light and dark themes.
+- Layouts must work from 240 to 3,840 px wide, at double text size, and in light and dark themes. The browser tests check this.
+- Set text sizes in `rem`, never `px`, and nothing below `.875rem`, so the reader's own text size is respected.
+- Fonts live in `app/fonts` and load through `app/fonts.ts`. Use `var(--display)` (Krona One) for headings, the brand and
+  fixed figures, `var(--font)` (Atkinson Hyperlegible Next) for everything people read, and `var(--maths)` (STIX Two Text)
+  for equations. Numbers that change live use `var(--font)` with `tabular-nums`, because Krona One digits vary in width.
+- When you add a font, add its licence file next to it.
 
 ## Commits
 
