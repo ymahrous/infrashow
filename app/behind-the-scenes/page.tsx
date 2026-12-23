@@ -1,10 +1,13 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import Explorer from '@/components/Explorer';
+import JsonLd from '@/components/JsonLd';
+import Sources, { Updated } from '@/components/Sources';
 import { lam } from '@/lib/nir';
 import { SENSORS } from '@/lib/nir/optics';
+import { SCIENCE, pageGraph, pageMetadata } from '@/lib/site';
+import { SOURCES } from '@/lib/sources';
 
-export const metadata: Metadata = { title: 'Behind the scenes', description: 'The optics, material models and camera model behind the near-infrared simulation, and where it stops being reliable.' };
+export const metadata = pageMetadata(SCIENCE, true);
 
 const STEPS: [string, string][] = [
   ['Linearise', 'Display encoding is removed, so pixel values are proportional to light.'],
@@ -35,7 +38,7 @@ const CONTENTS = [['pipeline', 'Pipeline'], ['try', 'Try it'], ['materials', 'Ma
 export default function Page() {
   return (
     <article className="doc">
-      <div className="wrap title"><h1>Behind the scenes</h1><p className="lead">The simulator estimates what each surface in a colour photo is made of, works out how that material reflects near-infrared light, and then photographs it with a modelled silicon camera.</p></div>
+      <div className="wrap title"><h1>Behind the scenes</h1><p className="lead">The simulator estimates what each surface in a colour photo is made of, works out how that material reflects near-infrared light, and then photographs it with a modelled silicon camera.</p><Updated /></div>
       <nav className="wrap toc" aria-label="On this page">{CONTENTS.map(([id, t]) => <a key={id} href={`#${id}`}>{t}</a>)}</nav>
 
       <section className="wrap" id="pipeline"><h2>From colour photo to near-infrared frame</h2>
@@ -74,6 +77,8 @@ export default function Page() {
       <section className="band" id="privacy"><div className="wrap"><h2>Your photos stay on your device</h2>
         <p>All processing happens in this page. Photos are not uploaded, and there are no accounts, trackers or outside services. The browser&apos;s local storage holds your camera and download settings, small previews of recent photos and usage counts. You can turn history off or clear it on the <Link href="/history">History page</Link>.</p>
         <p><Link className="file main" href="/">Open the simulator</Link></p></div></section>
+      <Sources list={[SOURCES.sun, SOURCES.skin, SOURCES.blood, SOURCES.nasa]} />
+      <JsonLd graph={pageGraph(SCIENCE, 'TechArticle', { citation: [SOURCES.sun.url, SOURCES.skin.url, SOURCES.blood.url] })} />
     </article>
   );
 }

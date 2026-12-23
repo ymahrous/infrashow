@@ -91,7 +91,7 @@ a{color:inherit;text-underline-offset:3px}
 .burger{display:none;width:48px;height:48px;padding:12px;background:none;border-color:transparent;margin-right:-12px}
 .burger i{display:block;height:2px;background:currentColor;margin:4px 0;transition:transform .2s,opacity .2s}
 .burger[aria-expanded=true] i:nth-child(1){transform:translateY(6px) rotate(45deg)}.burger[aria-expanded=true] i:nth-child(2){opacity:0}.burger[aria-expanded=true] i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
-@media(max-width:42.5em){.burger{display:block}.site nav{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;gap:0;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 12px 20px #0002;max-height:calc(100dvh - 61px);overflow:auto}.site nav.open{display:flex}
+@media(max-width:51em){.burger{display:block}.site nav{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;gap:0;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 12px 20px #0002;max-height:calc(100dvh - 61px);overflow:auto}.site nav.open{display:flex}
 .site nav a{min-height:54px;padding:0 max(16px,3vw);border-bottom:0;border-left:4px solid transparent;border-top:1px solid var(--line)}}
 .foot{border-top:1px solid var(--line);padding-block:28px;font-size:1rem;color:var(--dim)}
 .foot .wrap{display:grid;gap:16px 40px;width:100%}
@@ -148,6 +148,10 @@ table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:11px 14p
 .title .row{width:100%}.title .row>*{flex:1 1 auto;justify-content:center}.views{display:grid;grid-template-columns:1fr 1fr;width:100%}.step{width:100%;justify-content:space-between}}
 @media(max-width:380px){.qe{font-size:0.875rem}.qe th,.qe td{padding-right:6px}}
 @supports(padding:env(safe-area-inset-left)){.wrap{padding-left:max(16px,3vw,env(safe-area-inset-left));padding-right:max(16px,3vw,env(safe-area-inset-right))}}
+.qa{display:grid;gap:22px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))}.qa p{margin-top:6px;max-width:66ch}
+.inner{display:grid;gap:14px}.four td{width:auto!important}.cite{font-family:var(--maths);font-size:1.125rem;border-left:3px solid var(--red);padding-left:14px;overflow-wrap:anywhere}
+.doc .title .dim{margin-top:12px}
+
 /* every screen: folded phones to wall displays */
 .scroll{overflow-x:auto}
 label,summary,button,dt,h3,.cap span{overflow-wrap:anywhere}
