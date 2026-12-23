@@ -1,79 +1,107 @@
 # Infrashow
 
-Near-infrared camera simulator.
+**See your colour photos the way a near-infrared camera would.**
 
-Turns an ordinary colour photo into a physically simulated near-infrared photo.
-Everything runs in the page: there are no API keys, environment variables, server
-routes, databases, background workers or outside services. Photos never leave the browser.
+Infrashow is a web app that turns ordinary photos into simulated near-infrared (NIR) photos. It estimates
+what each surface is made of, works out how that material reflects light past the visible red, and then
+photographs it with a modelled silicon camera. Everything runs in the browser and photos are never uploaded.
 
-- Open one photo or up to 60, compare input and output for each, and save one or all as a ZIP
-- History and usage counts, kept in local storage
-- A Behind the scenes page that explains the model and its limits
+![Infrashow comparing how six surfaces look in colour and through an 850 nm filter](docs/spectrum.png)
 
-## Run it
+[Features](#features) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Accuracy](#accuracy-and-limits) · [Development](#development) · [Publishing](#publishing)
 
-Needs Node.js 22.6 or newer.
+## Features
 
-```
+- **Compare input and output** with a slider, side by side, or output only
+- **Four cameras in one click:** IR photography, infrared film, machine vision and night security
+- **Full control** of filter wavelength (700 to 1,000 nm), light source, sensor, exposure, noise and lens
+- **Batches of up to 60 photos,** with a preview of each and one ZIP download
+- **Correctable materials:** relabel any area of a photo by tapping or painting
+- **History and usage** kept in the browser, with settings you can reuse
+- **Private by design:** no accounts, keys, trackers, server routes or outside services
+
+## Quick start
+
+Needs [Node.js](https://nodejs.org) 22.6 or newer.
+
+```sh
 npm install
-npm run dev        # development, http://localhost:3000
+npm run dev
 ```
 
-For production:
+Open http://localhost:3000. For production, run `npm run build` and then `npm start`.
 
-```
-npm run build
-npm start
-```
+Next.js collects anonymous usage data while you develop and build. To turn it off, run
+`npx next telemetry disable` once.
 
-## Where things are
+## How it works
 
-| Path | What it does |
+1. **Find materials.** The photo is split into areas, and each gets a likely material from its colour, texture and position.
+2. **Rebuild spectra.** A physical model extends each pixel from three colour values to reflectance from 400 to 1,050 nm.
+3. **Apply the camera.** Reflectance is weighted by the light source, the filter and the sensor's quantum efficiency.
+4. **Form the image.** Lens blur, glow, photon noise, read noise and tone finish the frame.
+
+The Behind the scenes page in the app explains each model and has a live demo.
+
+## Accuracy and limits
+
+There is no single official standard for simulating NIR photos, so automatic tests compare each part of the
+model with published reference data for that part:
+
+| Part | Reference | Test limit |
+| --- | --- | --- |
+| Sunlight | ASTM G173 | 1% |
+| Water absorption | Segelstein 1981, Hale and Querry 1973 | 10% |
+| Silicon absorption depth | Schinke et al. 2015 | 10% |
+| Skin | NIST human skin measurements | 0.05 reflectance |
+| Leaves | PROSPECT-D leaf model | 26% typical error |
+| Dry soil | Measured spectrum, also used for tuning | 15% |
+
+Sources and caveats are in [tests/reference/SOURCES.md](tests/reference/SOURCES.md).
+
+- **Results are estimates, not measurements.** A colour photo holds no infrared data.
+- **Whole images have not been checked against real NIR photos.**
+- **Hair, fabric, wood, metal, glass and asphalt are not detected automatically.** Label them in the Materials view.
+- **It cannot reveal hidden things** such as veins or objects behind fabric. Do not use it for medical, forensic, security or crop decisions.
+
+## Development
+
+| Command | What it does |
 | --- | --- |
-| `lib/nir/optics.ts` | Light sources, filter, sensor sensitivity, blood and water absorption |
-| `lib/nir/materials.ts` | Reflectance spectrum of each material |
-| `lib/nir/analyse.ts` | Splits the photo into areas and guesses materials |
-| `lib/nir/render.ts` | Spectrum to signal, then lens, noise and tone |
-| `lib/presets.ts` | The four camera presets |
-| `lib/pipeline.ts`, `lib/image.ts` | Connects the engine to canvas, loading and saving |
-| `lib/export.ts`, `lib/zip.ts` | Full-size rendering and the ZIP writer |
-| `lib/history.ts` | History and usage counts in local storage |
-| `components/Workspace.tsx` | Open photos, settings and the background queue |
-| `app/`, `components/` | Pages and interface |
+| `npm run dev` | Development server |
+| `npm test` | Types, standalone check, NIR model tests and unit tests |
+| `npm run test:nir` | Only the NIR model tests |
+| `npm run build:site` | Static site in `out/` |
+| `npm run test:e2e` | Browser tests on `out/`. First run `npx playwright install` and `npm run build:site` |
 
-To add a camera, add an entry to `PRESETS`. To add a material, add it to `MATS` and give
-it a spectrum in `fam`, `kmTail` or `curve`.
+| Path | Contents |
+| --- | --- |
+| `app/` | Pages, layout and styles |
+| `components/` | Interface. `Workspace.tsx` holds open photos, settings and the background queue |
+| `lib/nir/` | The simulation: optics, materials, photo analysis and rendering |
+| `lib/` | Presets, export, ZIP writer and history |
+| `tests/` | Model, unit and browser tests, with reference data |
+| `scripts/` | Static build, test server and checks |
 
-## Tests
+**Add a camera:** add an entry to `PRESETS` in `lib/presets.ts`.
+**Add a material:** add it to the end of `MATS` in `lib/nir/materials.ts`, then give it a spectrum in `fam`, `kmTail` or `curve`.
 
-```
-npm test                                  # types, standalone check, NIR model, unit tests
-npm run build:site                        # static site in out/
-npx playwright install && npm run test:e2e   # browser tests on out/
-```
+Coding agents should start with [AGENTS.md](AGENTS.md).
 
-## GitHub Actions
+## Publishing
 
-`.github/workflows/check-and-publish.yml` runs on every pull request and every push to `main`:
+`.github/workflows/check-and-publish.yml` runs on every pull request and every push to `main`. It checks the
+code and dependencies, tests the NIR model, builds the site, and tests that build in Chromium, Firefox and
+WebKit. The tested files are published to GitHub Pages only from `main`, and only if every check passes.
 
-1. **Code and dependencies**: types, no outside services, known vulnerabilities, unit tests
-2. **NIR model against reference data**: differences appear in a table on the run page
-3. **Build the site**
-4. **Browser tests**: that build in Chromium, Firefox and WebKit, plus the server version in Chromium
-5. **Publish**: the tested files go to GitHub Pages, only from `main` and only if 1 to 4 pass
+Publishing is off until you turn it on in the repository settings:
 
-Publishing is off at first. To turn it on, in the repository settings:
+1. **Pages:** set Source to "GitHub Actions".
+2. **Secrets and variables, Actions, Variables:** add `PUBLISH_PAGES` with the value `true`.
+3. **Custom domain only:** add `SITE_BASE_PATH` with the value `/`.
 
-- **Pages**: set Source to "GitHub Actions"
-- **Secrets and variables, Actions, Variables**: add `PUBLISH_PAGES` with the value `true`
-- With a custom domain, also add `SITE_BASE_PATH` with the value `/`
+To block unchecked merges, protect `main` and require "All checks passed".
 
-To stop unchecked merges, protect `main` and require "All checks passed".
+## Copyright
 
-## Limits
-
-A colour photo holds no infrared data, so the result is an estimate based on the material
-map, not a measurement. Parts of the model are tested against
-published reference data (`tests/reference/SOURCES.md`), but whole results have not been checked
-against real NIR photos. Batches run one photo
-at a time in the page itself, so the page can pause briefly while a large photo renders.
+© 2026 Yousef Mahrous. All rights reserved.
