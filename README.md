@@ -73,6 +73,7 @@ Sources and caveats are in [tests/reference/SOURCES.md](tests/reference/SOURCES.
 | `npm test` | Types, standalone check, NIR model tests and unit tests |
 | `npm run test:nir` | Only the NIR model tests |
 | `npm run build:site` | Static site in `out/` |
+| `npm run test:seo` | Titles, links, structured data and sitemap in `out/` |
 | `npm run test:e2e` | Browser tests on `out/`. First run `npx playwright install` and `npm run build:site` |
 
 | Path | Contents |
@@ -99,7 +100,24 @@ Publishing is off until you turn it on in the repository settings:
 
 1. **Pages:** set Source to "GitHub Actions".
 2. **Secrets and variables, Actions, Variables:** add `PUBLISH_PAGES` with the value `true`.
-3. **Custom domain only:** add `SITE_BASE_PATH` with the value `/`.
+3. **Custom domain only:** add `SITE_BASE_PATH` with the value `/` and `SITE_URL` with your address, such as `https://example.com`.
+
+### Being found in search and AI answers
+
+Each public page has its own title, description, canonical link, preview image and structured data, and the text is
+readable without JavaScript. The site also has a sitemap, `robots.txt`, a web app manifest and an `llms.txt` summary.
+Canonical links, previews and the sitemap need the site's address, so set `SITE_URL` whenever you build it elsewhere:
+
+```sh
+SITE_URL=https://example.com npm run build        # or build:site
+```
+
+After the first publish:
+
+1. Add the site to Google Search Console and Bing Webmaster Tools, and submit `sitemap.xml` in both.
+2. On a GitHub project address such as `name.github.io/infrashow`, crawlers read `robots.txt` only from the top of the
+   host, so submit the sitemap by hand. A custom domain avoids this.
+3. When you change a page's content, update `UPDATED` in `lib/site.ts`.
 
 To block unchecked merges, protect `main` and require "All checks passed".
 

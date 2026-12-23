@@ -11,6 +11,7 @@ npm run dev          # http://localhost:3000
 npm test             # run before every commit: types, standalone check, model tests, unit tests
 npm run test:nir     # after any change in lib/nir
 npm run build:site   # static site in out/
+npm run test:seo     # after text, page or link changes; checks out/
 npm run test:e2e     # after interface changes; tests out/, so run build:site first
 ```
 
@@ -54,13 +55,23 @@ photo -> readPixels -> analyse -> matte ----------> reflect -> expose -> canvas
 - Heavy work runs on the main thread, one photo at a time, with `pause()` between steps so the page can repaint.
 - Camera settings are shared by all photos. Material edits belong to one photo.
 
+## Search and AI visibility
+
+- Titles, descriptions and structured data live in `lib/site.ts`, questions and answers in `lib/faq.ts`, and outside links
+  in `lib/sources.ts`, the only file that may hold outside addresses.
+- For a new public page, add a `PageInfo` to `INDEXED`, use `pageMetadata` and `pageGraph`, and link to it from another page.
+- Structured data may only repeat what the page shows. Never add ratings, reviews, awards or users that do not exist.
+- Write for readers: answer the question in the first sentence, then explain. Do not write filler for search engines.
+- Update `UPDATED` when content changes, and only then.
+
 ## Traps
 
 - The production security policy blocks `eval` and outside requests. In browser tests, use Playwright's
   `expect` or `expect.poll`, not `waitForFunction`. Traces stay off for the same reason.
 - `MATS` is addressed by index. Add new materials at the end.
 - `agentRules` and `agentUpgrade` in `next.config.ts` stop the dev server from writing its own agent files. Leave them off.
-- `SITE_EXPORT` and `SITE_BASE_PATH` are set by `scripts/build-site.mjs`. The app needs no other environment variables.
+- `SITE_EXPORT` and `SITE_BASE_PATH` are set by `scripts/build-site.mjs`. `SITE_URL` is the public address for canonical
+  links, previews and the sitemap, and is read at build time. The app needs no other environment variables.
 - The site may be served from a subfolder. Use `next/link` for internal links.
 
 ## Style
