@@ -14,9 +14,10 @@ export const SENSORS: Record<Sensor, number[]> = {
   enhanced: knots([[400,.5],[500,.72],[600,.74],[700,.66],[750,.6],[800,.5],[850,.4],[900,.32],[940,.25],[1000,.11],[1050,.035]])
 };
 export const planck = (T: number) => { const f = (l: number) => l ** -5 / (Math.exp(1.4388e7 / (l * T)) - 1) * l; const n = f(700); return lam.map(l => f(l) / n); };
-export const atmos = lam.map(l => 1 - .35 * gauss(l, 762, 6) - .12 * gauss(l, 725, 10) - .14 * gauss(l, 820, 10) - .5 * gauss(l, 940, 16));
+// Sunlight at the ground, ASTM G173 global tilt, as photon flux relative to 700 nm
+export const SUN = [.416,.529,.568,.541,.656,.746,.794,.809,.848,.823,.856,.879,.86,.9,.917,.938,.938,.941,.965,.946,.972,.993,.989,.983,1.024,1.007,.99,1.048,1.048,.929,1.0,1.024,.879,.902,.999,1.027,.674,.91,1.007,.976,.957,.922,.799,.859,.93,.903,.931,.905,.912,.887,.712,.686,.714,.479,.317,.354,.441,.649,.705,.81,.811,.8,.789,.784,.774,.76];
 export const LIGHTS: Record<Light, number[]> = {
-  sun: planck(5778).map((v, i) => v * atmos[i]), tungsten: planck(2856),
+  sun: SUN, tungsten: planck(2856),
   led850: lam.map(l => gauss(l, 850, 15)), led940: lam.map(l => gauss(l, 942, 20))
 };
 export function system(p: Params): System { // photon flux x filter x quantum efficiency
