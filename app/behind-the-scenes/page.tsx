@@ -21,12 +21,16 @@ const MODELS: [string, string, string][] = [
   ['Dyed fabric', 'Kubelka–Munk mixing, with dye absorption fading past about 725 nm', 'Dark cloth turns grey or pale'],
   ['Paint and plastic', 'Kubelka–Munk mixing, where the dark part is treated mostly as carbon pigment', 'Bright colours pale, black stays dark'],
   ['Hair and fur', 'Melanin absorption that weakens steadily with wavelength', 'Lighter than in colour'],
-  ['Stone, soil, brick', 'Iron oxide absorption below about 600 nm', 'Close to the red channel'],
+  ['Stone, soil, brick', 'Iron oxide absorption below about 600 nm, then a slow rise for warm-coloured soil and brick', 'Similar to the red channel or brighter'],
   ['Wood and dry plants', 'Lignin and tannin absorption that decays with wavelength', 'Pale'],
   ['Asphalt, metal, glass', 'Nearly flat response, with some extra absorption in glass', 'Little change']
 ];
+const CHECKS: [string, string, string][] = [
+  ['Sunlight', 'ASTM G173 solar spectrum', '1%'], ['Water absorption', 'Segelstein 1981, Hale and Querry 1973', '10%'], ['Silicon absorption depth', 'Schinke and others 2015', '10%'],
+  ['Skin', 'NIST measurements of human skin', '0.05 reflectance, on four people'], ['Leaves', 'PROSPECT-D leaf model, leaves not used for tuning', '26% on average, 750 to 1,000 nm'], ['Dry soil', 'Measured spectrum, also used for tuning', '15%']
+];
 const at = (s: 'standard' | 'enhanced', nm: number) => `${Math.round(SENSORS[s][lam.indexOf(nm)] * 100)}%`;
-const CONTENTS = [['pipeline', 'Pipeline'], ['try', 'Try it'], ['materials', 'Materials'], ['camera', 'Camera model'], ['limits', 'Limits'], ['privacy', 'Privacy']];
+const CONTENTS = [['pipeline', 'Pipeline'], ['try', 'Try it'], ['materials', 'Materials'], ['camera', 'Camera model'], ['checks', 'Checks'], ['limits', 'Limits'], ['privacy', 'Privacy']];
 
 export default function Page() {
   return (
@@ -53,10 +57,15 @@ export default function Page() {
           <table className="qe"><caption>Modelled quantum efficiency</caption><thead><tr><th>Sensor</th><th>700 nm</th><th>850 nm</th><th>940 nm</th></tr></thead><tbody>{([['Standard', 'standard'], ['NIR-enhanced', 'enhanced']] as const).map(([t, k]) => <tr key={k}><th scope="row">{t}</th>{[700, 850, 940].map(n => <td key={n}>{at(k, n)}</td>)}</tr>)}</tbody></table>
           <p className="dim">Representative curves, not those of a specific product.</p></div></div></div></section>
 
+      <section className="wrap" id="checks"><h2>How the model is checked</h2>
+        <p>No single official standard exists for simulating NIR photos. Instead, automatic tests compare each part with the published reference for that part, and a new version is not published if one fails.</p>
+        <table className="stack"><thead><tr><th>Part</th><th>Reference</th><th>Largest difference allowed</th></tr></thead><tbody>{CHECKS.map(r => <tr key={r[0]}><th scope="row">{r[0]}</th><td data-l="Reference">{r[1]}</td><td data-l="Allowed">{r[2]}</td></tr>)}</tbody></table>
+        <p>Leaves are the least certain of these: brightness is typically within about a quarter of the reference. Paint, fabric, hair, wood, metal and glass follow general theory and have no reference test yet.</p></section>
+
       <section className="wrap" id="limits"><h2>Where it stops being reliable</h2>
         <ul className="points">
           <li><strong>It is an estimate.</strong> A colour photo holds no infrared data. Two black shirts can look alike here and differ in real NIR.</li>
-          <li><strong>It has not been validated.</strong> Results have not been compared with real NIR photos of the same scenes. Optical constants are rounded, typical values.</li>
+          <li><strong>Whole photos have not been validated.</strong> The optical data and several materials are checked against published measurements, but results have not been compared with real NIR photos of the same scenes.</li>
           <li><strong>The material guess can be wrong.</strong> Hair, fabric, wood, metal and glass are never detected automatically and need labelling in Materials.</li>
           <li><strong>It cannot reveal hidden things.</strong> Veins, ink under paint and objects behind fabric are not in the photo. Do not use it for medical, forensic, security or crop decisions.</li>
           <li><strong>Shadows do not move.</strong> LED settings change the light&apos;s colour and falloff, while the original shadows remain.</li>
