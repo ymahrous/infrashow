@@ -6,7 +6,7 @@ const problems = [], allowed = ['next', 'react', 'react-dom'];
 for (const d of Object.keys(JSON.parse(readFileSync('package.json', 'utf8')).dependencies)) if (!allowed.includes(d)) problems.push(`package.json: runtime package "${d}"`);
 const rules = [[/https?:\/\/(?!www\.w3\.org\/)/, 'outside address'], [/\b(fetch|importScripts)\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon/, 'network call'], [/new (Shared)?Worker|serviceWorker/, 'worker'], [/api[_-]?key|secret|bearer /i, 'key or secret'], [/process\.env\.(?!NODE_ENV\b|SITE_EXPORT\b)/, 'environment variable'], [/next\/font\/google/, 'font downloaded from outside']];
 const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]);
-const files = ['app', 'components', 'lib'].flatMap(walk);
+const files = ['app', 'components', 'lib'].flatMap(walk).filter(f => !/[\\/]fonts[\\/][^\\/]+(-OFL\.txt|\.woff2)$/.test(f)); // font files and their licence texts are not code
 for (const f of files) readFileSync(f, 'utf8').split('\n').forEach((line, i) => { for (const [re, what] of rules) if (re.test(line)) problems.push(`${f}:${i + 1}: ${what}`); });
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
 console.log(`Standalone: ${files.length} files checked, no outside services.`);
