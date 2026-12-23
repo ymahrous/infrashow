@@ -49,10 +49,29 @@ test('mobile menu opens, closes and navigates', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); await page.goto('./'); const b = page.locator('.burger'); await b.click(); await expect(b).toHaveAttribute('aria-expanded', 'true'); await page.keyboard.press('Escape'); await expect(b).toHaveAttribute('aria-expanded', 'false');
   await b.click(); await nav(page, 'Behind the scenes'); await expect(page.getByRole('heading', { level: 1 })).toHaveText('Behind the scenes'); await expect(b).toHaveAttribute('aria-expanded', 'false');
 });
-test('nothing is cut off from small phones to large monitors', async ({ page }) => {
-  await open(page, [photo('a.png'), photo('b.png', 320, 480, 2)]);
+/* What is wrong with the layout right now: sideways scroll, elements past the edge, clipped or tiny text, small targets. */
+const faults = (p: Page) => p.evaluate(async () => {
+  for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame); // the chart redraws a frame after a resize
+  const W = innerWidth, rem = parseFloat(getComputedStyle(document.documentElement).fontSize), out: string[] = []; if (document.documentElement.scrollWidth > W) out.push(`page is ${document.documentElement.scrollWidth} wide`);
+  for (const e of document.querySelectorAll('main *, header *, footer *')) { const r = e.getBoundingClientRect(), text = e.children.length ? '' : (e.textContent ?? '').trim(), name = `${e.tagName} ${text.slice(0, 20)}`; if (!r.width || !r.height || e.closest('.skip, .toc, .scroll, .stage, .burger')) continue;
+    if (r.right > W + 1 || r.left < -1) out.push(`outside: ${name}`); if (e.closest('svg, option')) continue;
+    if (text && !e.closest('.cap, select') && getComputedStyle(e).display !== 'inline' && e.scrollWidth > e.clientWidth + 1) out.push(`clipped: ${name}`); if (text && parseFloat(getComputedStyle(e).fontSize) < .874 * rem) out.push(`tiny: ${name}`);
+    if (e.matches('button, select, .file') && r.height < 43) out.push(`small target: ${name}`); }
+  return [...new Set(out)];
+});
+const SCREENS = [[240, 320], [280, 653], [320, 568], [360, 740], [390, 844], [430, 932], [568, 320], [844, 390], [600, 960], [768, 1024], [820, 1180], [899, 700], [900, 700], [1024, 600], [1280, 720], [1366, 768], [1440, 900], [1920, 1080], [2560, 1440], [3440, 1440], [3840, 2160]];
+test('every page fits from folded phones to 4K monitors', async ({ page }) => {
+  test.slow(); await open(page, [photo('a.png'), photo('b.png', 320, 480, 2)]); await page.locator('summary').first().click();
   for (const path of ['./', './history', './behind-the-scenes']) { if (path !== './') await page.goto(path); await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    for (const [width, height] of [[320, 568], [390, 844], [844, 390], [768, 1024], [1024, 768], [1366, 768], [1920, 1080], [2560, 1440]]) { await page.setViewportSize({ width, height }); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${path} at ${width}`).toBeLessThanOrEqual(0); } }
+    for (const [width, height] of SCREENS) { await page.setViewportSize({ width, height }); expect(await faults(page), `${path} at ${width} x ${height}`).toEqual([]); } }
+});
+test('text can be doubled in size without breaking the layout', async ({ page }) => {
+  for (const path of ['./', './behind-the-scenes']) for (const width of [390, 768, 1366]) { await page.setViewportSize({ width, height: 800 }); await page.goto(path); await page.evaluate(() => { document.documentElement.style.fontSize = '32px'; }); expect((await faults(page)).filter(f => !f.startsWith('small')), `${path} at ${width}`).toEqual([]); }
+});
+test('the bundled fonts load and are used', async ({ page }) => {
+  await page.goto('./behind-the-scenes'); await page.evaluate(() => document.fonts.ready.then(() => 0)); const loaded = await page.evaluate(() => [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replace(/["']/g, '')));
+  for (const f of ['display', 'text', 'maths', 'greek']) expect(loaded).toContain(f);
+  expect(await page.locator('h1').evaluate(e => getComputedStyle(e).fontFamily)).toMatch(/^"?display/); expect(await page.locator('.lead').evaluate(e => getComputedStyle(e).fontFamily)).toMatch(/^"?text/);
 });
 test('the security policy blocks other hosts', async ({ page }) => {
   await page.goto('./'); const blocked = page.evaluate(() => new Promise(ok => { addEventListener('securitypolicyviolation', e => ok(e.effectiveDirective), { once: true }); const i = new Image(); i.src = 'http://127.0.0.2:9/x.png'; setTimeout(() => ok('nothing blocked'), 3000); }));
