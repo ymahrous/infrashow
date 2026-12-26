@@ -22,6 +22,7 @@ test('people can reach the owner through GitHub issues, and are told that these 
   for (const p of ['about', 'faq', 'privacy', 'terms']) { const t = read(`app/${p}/page.tsx`); assert.ok(t.includes('href={ISSUES}'), p); assert.ok(!t.includes('mailto:'), p); } for (const p of ['privacy', 'terms']) assert.match(read(`app/${p}/page.tsx`), /Issues are public/); assert.match(read('app/privacy/page.tsx'), /leave out personal details/);
 });
 test('the privacy policy names the real host', () => { assert.match(read('app/privacy/page.tsx'), /hosted by Vercel Inc\./); assert.equal(new URL(SOURCES.host.url).hostname, 'vercel.com'); });
+test('picture resizing is closed in Next.js, and limited to one size on Vercel', () => { const c = read('next.config.ts'); assert.match(c, /unoptimized: true/); assert.match(c, /localPatterns: \[\{ pathname: '\/no-picture-may-be-resized', search: '' \}\], remotePatterns: \[\], deviceSizes: \[640\], imageSizes: \[\], qualities: \[75\], minimumCacheTTL: 31536000/); });
 test('nothing in GitHub Actions starts on a push', () => { const w = read('.github/workflows/check.yml'); assert.doesNotMatch(w, /^\s+push:/m); assert.match(w, /^\s+pull_request:/m); });
 test('every bundled font has its licence, and no unused font is left', () => {
   const code = read('app/fonts.ts'); for (const m of code.matchAll(/fonts\/([\w-]+\.woff2)/g)) assert.ok(existsSync(`app/fonts/${m[1]}`), m[1]); for (const f of ['hanken-grotesk', 'stix-two-text']) { assert.ok(code.includes(f)); assert.match(read(`app/fonts/${f}-OFL.txt`), /SIL Open Font License/i); }
