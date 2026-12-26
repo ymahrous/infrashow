@@ -1,6 +1,8 @@
 /* Outbound links to evidence. The only file that may hold outside addresses: they are plain links, opened only by a click. */
 /** Where people can ask, report a problem or use their privacy rights. */
 export const ISSUES = 'https://github.com/ymahrous/infrashow/issues';
+/** Private reports about security holes. */
+export const SECURITY = 'https://github.com/ymahrous/infrashow/security/advisories/new';
 export interface Source { label: string; note: string; url: string }
 export const SOURCES = {
   nasa: { label: 'NASA, Reflected Near-Infrared Waves', note: 'How leaves and soil reflect near-infrared', url: 'https://science.nasa.gov/ems/08_nearinfraredwaves' },

@@ -6,7 +6,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 const host = process.env.VERCEL_PROJECT_PRODUCTION_URL, origin = host ? `https://${host}` : '', bad = [], note = (f, m) => bad.push(`${f}: ${m}`);
 const text = s => s.replace(/<!--.*?-->/gs, '').replace(/<[^>]+>/g, ' ').replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 const attr = (tag, a) => { const m = new RegExp(`\\s${a}="([^"]*)"`, 'i').exec(tag); return m && text(m[1]); };
-const routes = readdirSync('app', { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => /(^|\/)page\.tsx$/.test(f)).map(f => f.replace(/\/?page\.tsx$/, '')).sort(), extras = ['llms.txt', 'manifest.webmanifest', 'robots.txt', 'sitemap.xml'];
+const routes = readdirSync('app', { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => /(^|\/)page\.tsx$/.test(f)).map(f => f.replace(/\/?page\.tsx$/, '')).sort(), extras = ['.well-known/security.txt', 'llms.txt', 'manifest.webmanifest', 'robots.txt', 'sitemap.xml'];
 const site = 'http://127.0.0.1:4198/', server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', '4198', '-H', '127.0.0.1'], { stdio: ['ignore', 'ignore', 'inherit'] }), got = {};
 try {
   for (let i = 0; ; i++) { if (server.exitCode !== null) throw new Error('The built site did not start. Run npm run build first.'); if (await fetch(site).then(r => r.ok, () => false)) break; if (i > 120) throw new Error('The built site did not answer.'); await new Promise(r => setTimeout(r, 250)); }
