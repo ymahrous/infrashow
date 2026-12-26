@@ -75,7 +75,7 @@ export default function Page() {
         </ul></section>
 
       <section className="band" id="privacy"><div className="wrap"><h2>Your photos stay on your device</h2>
-        <p>All processing happens in this page. Photos are not uploaded, and there are no accounts, trackers or outside services. Your browser keeps your settings and, only if you agree, a small history of previews and counts. The <Link href={PRIVACY.path}>privacy policy</Link> has the details.</p>
+        <p>All processing happens in this page. Photos are not uploaded, and there are no accounts, cookies or advertising. Visits and loading times are measured without identifying anyone. Your browser keeps your settings and, only if you agree, a small history of previews and counts. The <Link href={PRIVACY.path}>privacy policy</Link> has the details.</p>
         <p><Link className="file main" href="/">Open the simulator</Link></p></div></section>
       <Sources list={[SOURCES.sun, SOURCES.skin, SOURCES.blood, SOURCES.nasa]} />
       <JsonLd graph={pageGraph(SCIENCE, 'TechArticle', { citation: [SOURCES.sun.url, SOURCES.skin.url, SOURCES.blood.url] })} />
