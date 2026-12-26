@@ -2,6 +2,7 @@
   "name": "infrashow",
   "version": "1.0.0",
   "private": true,
+  "bugs": "https://github.com/ymahrous/infrashow/issues",
   "engines": {
     "node": ">=22.6"
   },

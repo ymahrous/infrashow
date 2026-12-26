@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import JsonLd from '@/components/JsonLd';
 import { Updated } from '@/components/Sources';
-import { CONTACT, LEGAL_UPDATED, OWNER, PRIVACY, pageGraph, pageMetadata } from '@/lib/site';
-import { SOURCES } from '@/lib/sources';
+import { LEGAL_UPDATED, OWNER, PRIVACY, pageGraph, pageMetadata } from '@/lib/site';
+import { ISSUES, SOURCES } from '@/lib/sources';
 
 export const metadata = pageMetadata(PRIVACY);
 export default function Page() {
@@ -10,7 +10,7 @@ export default function Page() {
     <article className="doc">
       <div className="wrap title"><h1>Privacy policy</h1><p className="lead">Your photos never leave your device. {OWNER} has no accounts, cookies, trackers or advertising, and does not sell or share personal data.</p><Updated date={LEGAL_UPDATED} /></div>
       <div className="wrap"><div className="legal">
-        <section><h2>Who is responsible</h2><p>{OWNER} owns and runs this site.{CONTACT && <> Write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a> about anything on this page.</>}</p></section>
+        <section><h2>Who is responsible</h2><p>{OWNER} owns and runs this site. For anything on this page, <a href={ISSUES} rel="noopener">open an issue on GitHub</a>.</p></section>
         <section><h2>What stays on your device</h2><p>Your browser stores these items. {OWNER} never receives them.</p><ul className="points">
           <li><strong>Your settings</strong> for looks and saving, so they are there next time. They are stored only when you change them.</li>
           <li><strong>Your history</strong>, only if you say yes: small previews, file names, dates, settings and usage counts.</li>
@@ -19,8 +19,8 @@ export default function Page() {
         <section><h2>What the web host receives</h2><p>This site is hosted by Vercel Inc., a company in the United States. As with any website, your browser sends your IP address and basic technical details when it loads a page. Vercel uses them to deliver the site, keep it secure and run its service, and works out a rough location, such as your city, from the IP address. It works mainly in the United States and decides how long it keeps its own records, as set out in the <a href={SOURCES.host.url} rel="noopener">{SOURCES.host.label}</a>.</p>
           <p>{OWNER} can see short-lived request logs, such as the time, page and type of browser, and uses them only to keep the site working and safe.</p>
           <p>Where the law asks for a legal basis, it is the legitimate interest in keeping the site secure and available.</p></section>
-        <section><h2>If you write to us</h2><p>Your message and address are used only to answer you, on the basis of the legitimate interest in replying, and are deleted when they are no longer needed.</p></section>
-        <section><h2>Your rights</h2><p>Depending on where you live, you can ask to see, correct, delete, limit or move your personal data, object to its use, and withdraw consent at any time. Using these rights costs nothing and never affects how the site treats you. You can also complain to your local data protection authority. Because {OWNER} keeps no lasting records about visitors unless they write to us, most requests can be met by clearing your own browser.</p></section>
+        <section><h2>If you open an issue</h2><p>Issues are public, so please leave out personal details. You need a GitHub account, and GitHub handles what you post under the <a href={SOURCES.issues.url} rel="noopener">{SOURCES.issues.label}</a>. {OWNER} uses it only to answer you and improve the site, on the basis of the legitimate interest in doing so. You can edit your issue later, or ask for it to be deleted.</p></section>
+        <section><h2>Your rights</h2><p>Depending on where you live, you can ask to see, correct, delete, limit or move your personal data, object to its use, and withdraw consent at any time. Using these rights costs nothing and never affects how the site treats you. You can also complain to your local data protection authority. Because {OWNER} keeps no lasting records about visitors unless they open an issue, most requests can be met by clearing your own browser.</p></section>
         <section><h2>Children</h2><p>{OWNER} does not knowingly collect personal data from anyone, including children.</p></section>
         <section><h2>Changes</h2><p>If this policy changes, the new version and its date appear here.</p></section>
       </div></div>

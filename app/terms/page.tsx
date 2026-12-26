@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import JsonLd from '@/components/JsonLd';
 import { Updated } from '@/components/Sources';
-import { CONTACT, LEGAL_UPDATED, OWNER, PRIVACY, TERMS, pageGraph, pageMetadata } from '@/lib/site';
+import { LEGAL_UPDATED, OWNER, PRIVACY, TERMS, pageGraph, pageMetadata } from '@/lib/site';
+import { ISSUES } from '@/lib/sources';
 
 export const metadata = pageMetadata(TERMS);
 export default function Page() {
@@ -16,7 +17,7 @@ export default function Page() {
         <section><h2>No guarantee</h2><p>The site is provided free and as it is. As far as the law allows, {OWNER} gives no guarantee that it is accurate, always available or free of errors. It may be changed or closed at any time.</p></section>
         <section><h2>Liability</h2><p>As far as the law allows, {OWNER} is not liable for loss that results from using the site or relying on its results. Nothing in these terms limits liability that cannot be limited by law, such as for intent, fraud, or death or injury caused by negligence.</p></section>
         <section><h2>Your legal rights</h2><p>These terms do not take away any right that the law of the country where you live gives you as a consumer. If one part of them is not valid, the rest still applies.</p></section>
-        <section><h2>Changes and contact</h2><p>If these terms change, the new version and its date appear here and apply from then on. See also the <Link href={PRIVACY.path}>privacy policy</Link>.{CONTACT && <> Questions: <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</>}</p></section>
+        <section><h2>Changes and contact</h2><p>If these terms change, the new version and its date appear here and apply from then on. See also the <Link href={PRIVACY.path}>privacy policy</Link>. For questions, <a href={ISSUES} rel="noopener">open an issue on GitHub</a>. Issues are public.</p></section>
       </div></div>
       <JsonLd graph={pageGraph(TERMS, 'WebPage', { dateModified: LEGAL_UPDATED })} />
     </article>

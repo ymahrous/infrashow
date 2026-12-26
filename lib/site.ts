@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ISSUES } from './sources';
 
 /* One place for what search engines, AI assistants and link previews are told. */
 export const NAME = 'InfraShow', OWNER = 'InfraShow', PUBLISHED = '2026-12-23';
@@ -6,12 +7,10 @@ export const NAME = 'InfraShow', OWNER = 'InfraShow', PUBLISHED = '2026-12-23';
 export const UPDATED = '2026-12-26', LEGAL_UPDATED = '2026-12-26';
 /** What people see, such as "December 2026". Structured data and the sitemap keep the full date. */
 export const monthYear = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-/** Where people can reach the owner. Privacy law requires it, so the site is not published without it. */
-export const CONTACT = (process.env.CONTACT_EMAIL ?? '').trim();
 export const SUMMARY = 'InfraShow is a web app that turns ordinary colour photos into simulated near-infrared photos. It estimates what each surface is made of, works out how that material reflects light just past visible red, and photographs it with a modelled camera. It runs entirely in the browser, so photos are never uploaded.';
 
-/** Public address from SITE_URL. Empty when unknown, and then no absolute links are written. */
-const origin = (process.env.SITE_URL ?? '').replace(/\/+$/, '');
+/** Vercel fills in the public address by itself. Elsewhere it is unknown, and then no absolute links are written. */
+const host = process.env.VERCEL_PROJECT_PRODUCTION_URL, origin = host ? `https://${host}` : '';
 export const absolute = (path: string) => origin ? `${origin}${path}` : undefined;
 
 export interface PageInfo { path: string; label: string; title: string; description: string; priority: number }
@@ -37,7 +36,7 @@ export function pageMetadata(p: PageInfo, article = false): Metadata {
 
 type Thing = Record<string, unknown>;
 const id = (hash: string) => `${absolute('/') ?? ''}#${hash}`;
-const owner = () => ({ '@type': 'Organization', '@id': id('owner'), name: OWNER, url: absolute('/'), logo: absolute('/icon-512.png'), ...(CONTACT ? { email: CONTACT } : {}) });
+const owner = () => ({ '@type': 'Organization', '@id': id('owner'), name: OWNER, url: absolute('/'), logo: absolute('/icon-512.png'), contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: ISSUES } });
 export const siteGraph = (): Thing[] => [
   owner(),
   { '@type': 'WebSite', '@id': id('website'), name: NAME, url: absolute('/'), inLanguage: 'en-GB', description: HOME.description, publisher: { '@id': id('owner') } },
