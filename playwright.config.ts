@@ -1,5 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
+/* BROWSER=chromium (or firefox, webkit) limits the run to one browser, for machines without the others. */
 /* TARGET=server tests the Next.js server; otherwise the static site in out/, exactly as it is published. */
 const server = process.env.TARGET === 'server', port = 4173, base = server ? '' : (process.env.SITE_BASE_PATH ?? '').replace(/\/+$/, ''), url = `http://127.0.0.1:${port}${base}/`;
 const local = process.env.CHROMIUM_PATH ? { launchOptions: { executablePath: process.env.CHROMIUM_PATH } } : {};
@@ -12,5 +13,5 @@ export default defineConfig({
     { name: 'chromium', use: { ...devices['Desktop Chrome'], ...local } },
     { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
     { name: 'webkit', use: { ...devices['Desktop Safari'] } }
-  ]
+  ].filter(p => !process.env.BROWSER || p.name === process.env.BROWSER)
 });

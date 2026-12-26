@@ -1,0 +1,29 @@
+/* What the site says must match what the app does. */
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { ALL } from '../../lib/faq';
+import { PRESETS } from '../../lib/presets';
+import { INDEXED, OWNER } from '../../lib/site';
+
+const read = (f: string) => readFileSync(f, 'utf8'), app = ['Simulator', 'Controls', 'MaterialPanel', 'HistoryAsk', 'HistoryView'].map(f => read(`components/${f}.tsx`)).join('\n'), guide = read('app/how-to-use/page.tsx'), privacy = read('app/privacy/page.tsx'), terms = read('app/terms/page.tsx');
+
+test('the beginner guide names every look and only real buttons', () => {
+  for (const { title } of PRESETS) assert.ok(guide.includes(`<strong>${title}</strong>`), title);
+  for (const label of ['Open a photo', 'Try the sample', 'Fix areas', 'Undo', 'Save photo', 'Save all', 'Saving options']) { assert.ok(guide.includes(label), `guide: ${label}`); assert.ok(app.includes(label), `app: ${label}`); }
+});
+test('answers name real looks and stay short enough to quote', () => {
+  const text = ALL.map(x => x.a).join(' '); for (const old of ['IR photography', 'Materials view', 'Machine vision', 'Night security']) assert.ok(!text.includes(old), old);
+  for (const { q, a } of ALL) { const n = a.split(/\s+/).length; assert.ok(n >= 12 && n <= 75, `${q} ${n} words`); assert.match(q, /\?/); } assert.equal(new Set(ALL.map(x => x.q)).size, ALL.length);
+});
+test('the privacy policy covers what privacy laws ask for', () => {
+  for (const part of ['Who is responsible', 'What stays on your device', 'What the web host receives', 'IP address', 'legitimate interest', 'United States', 'how long', 'Your rights', 'withdraw consent', 'data protection authority', 'Children', 'Changes']) assert.ok(privacy.includes(part), part); assert.ok(privacy.includes('mailto:${CONTACT}'));
+});
+test('the privacy policy lists everything the app stores', () => {
+  const keys = new Set([...['lib/history.ts', 'components/Workspace.tsx'].map(read).join('\n').matchAll(/'(nir-[\w-]+)'/g)].map(m => m[1])); keys.delete('nir-');
+  assert.deepEqual([...keys].sort(), ['nir-camera', 'nir-export', 'nir-history', 'nir-history-choice', 'nir-usage'], 'a new storage key needs a line in the privacy policy, then an update here'); for (const w of ['settings', 'history', 'answer', 'usage counts']) assert.ok(privacy.includes(w), w);
+});
+test('the terms protect both sides', () => {
+  assert.equal(OWNER, 'InfraShow'); for (const part of ['stay yours', 'estimates', 'medical, forensic, security', 'All rights are reserved', 'As far as the law allows', 'cannot be limited by law', 'as a consumer']) assert.ok(terms.includes(part), part);
+});
+test('page titles and descriptions fit search results', () => { for (const p of INDEXED) { const t = `${p.title} | InfraShow`.length; assert.ok(t >= 30 && t <= 65, `${p.path} title ${t}`); assert.ok(p.description.length >= 110 && p.description.length <= 160, `${p.path} description ${p.description.length}`); } });

@@ -21,9 +21,16 @@ test('file names are safe', () => { assert.equal(exportName('../a/b:c*', DEFAULT
 test('history survives a full browser store by dropping the oldest', async () => {
   const m = new Map<string, string>(), LIMIT = 60000;
   Object.assign(globalThis, { localStorage: { get length() { return m.size; }, key: (i: number) => [...m.keys()][i] ?? null, getItem: (k: string) => m.get(k) ?? null, removeItem: (k: string) => void m.delete(k), setItem: (k: string, v: string) => { if (v.length > LIMIT) throw new Error('quota'); m.set(k, v); } } });
-  const { history } = await import('../../lib/history'), pic = 'data:image/jpeg;base64,' + 'A'.repeat(2000), list = () => JSON.parse(m.get('nir-history') ?? '[]') as { id: string }[];
+  const { history } = await import('../../lib/history'); history.choose(true); const pic = 'data:image/jpeg;base64,' + 'A'.repeat(2000), list = () => JSON.parse(m.get('nir-history') ?? '[]') as { id: string }[];
   for (let i = 0; i < 40; i++) history.record({ id: `p${i}`, name: 'x', w: 1, h: 1, before: pic, after: pic, params: DEFAULTS }, true);
   assert.ok(list().length > 5 && list().length < 40); assert.ok(m.get('nir-history')!.length <= LIMIT); assert.ok(list().some(e => e.id === 'p39')); assert.equal(JSON.parse(m.get('nir-usage')!).converted, 40);
   history.remove('p39'); history.record({ id: 'p39', name: 'x', w: 1, h: 1, before: pic, after: pic, params: DEFAULTS }, false); assert.ok(!list().some(e => e.id === 'p39'), 'a deleted entry stays deleted');
   history.clear(); assert.equal(list().length, 0);
+});
+test('history keeps nothing before a yes, and nothing after a no', async () => {
+  const m = new Map<string, string>(); Object.assign(globalThis, { localStorage: { get length() { return m.size; }, key: (i: number) => [...m.keys()][i] ?? null, getItem: (k: string) => m.get(k) ?? null, removeItem: (k: string) => void m.delete(k), setItem: (k: string, v: string) => void m.set(k, v) } });
+  const { history } = await import('../../lib/history'), pic = 'data:image/jpeg;base64,AA', add = (id: string) => history.record({ id, name: id, w: 1, h: 1, before: pic, after: pic, params: DEFAULTS }, true), ids = () => (JSON.parse(m.get('nir-history') ?? '[]') as { id: string }[]).map(e => e.id);
+  history.clear(); // forget the previous test
+  add('early'); assert.deepEqual([...m.keys()], []); history.choose(false); add('later'); assert.deepEqual([...m.keys()], ['nir-history-choice']);
+  history.choose(true); add('kept'); assert.deepEqual(ids(), ['kept']); m.delete('nir-history-choice'); history.remove('kept'); add('waiting'); assert.deepEqual(ids(), []); history.choose(true); assert.deepEqual(ids(), ['waiting']);
 });
