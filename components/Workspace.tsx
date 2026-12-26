@@ -54,7 +54,8 @@ export default function Workspace({ children }: { children: React.ReactNode }) {
     if (fresh.length) { setPhotos(l => [...l, ...fresh]); setActive(fresh[0].id); }
     setStatus(ok.length > use.length ? `Up to ${MAX_PHOTOS} photos fit at once, so ${ok.length - use.length} were left out.` : ok.length < all.length ? `${all.length - ok.length} of the files are not images and were skipped.` : '');
   }, []);
-  const remove = useCallback((id: string) => { const l = live.current.photos, i = l.findIndex(x => x.id === id), rest = l.filter(x => x.id !== id); scenes.current.delete(id); setPhotos(rest); if (live.current.active === id) setActive(rest[Math.min(i, rest.length - 1)]?.id ?? null); }, []);
+  const remove = useCallback((id: string) => { const s = live.current, i = s.photos.findIndex(x => x.id === id); if (i < 0) return; scenes.current.delete(id); s.photos = s.photos.filter(x => x.id !== id); setPhotos(l => l.filter(x => x.id !== id));
+    if (s.active === id) setActive(s.active = s.photos[Math.min(i, s.photos.length - 1)]?.id ?? null); /* the open photo is never left empty while others remain */ }, []);
   const clear = useCallback(() => { scenes.current.clear(); setPhotos([]); setActive(null); setStatus(''); }, []);
 
   /* Background pass: brings every card up to date, the open photo first, one at a time. */
@@ -68,7 +69,7 @@ export default function Workspace({ children }: { children: React.ReactNode }) {
           const next = { before: x.before || thumbnail(sc.low.canvas, 420), after: thumbnail(out, 420), w: sc.img.naturalWidth, h: sc.img.naturalHeight, made };
           live.current.photos = live.current.photos.map(q => q.id === x.id ? { ...q, ...next } : q); setPhotos(l => l.map(q => q.id === x.id ? { ...q, ...next } : q));
           history.record({ id: x.id, name: x.name, w: next.w, h: next.h, before: thumbnail(sc.low.canvas, 260, .65), after: thumbnail(out, 260, .65), params: p }, first);
-        } catch { if (off) break; live.current.photos = live.current.photos.filter(q => q.id !== x.id); remove(x.id); setStatus(`“${x.file.name}” could not be read as an image. Try a JPEG, PNG or WebP.`); }
+        } catch { if (off) break; remove(x.id); setStatus(`“${x.file.name}” could not be read as an image. Try a JPEG, PNG or WebP.`); }
         await pause();
       }
     }, 200);
