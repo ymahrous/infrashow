@@ -86,7 +86,7 @@ Everything above runs in the visitor's browser, on the main thread, one photo at
 | `lib/history.ts` | History, usage counts and the visitor's choice |
 | `lib/site.ts` | Owner, dates (shown as month and year), page titles, descriptions and structured data |
 | `lib/faq.ts` | Questions and answers, shared by the pages, structured data and `llms.txt` |
-| `lib/sources.ts` | Outside links. The only file that may hold them |
+| `lib/sources.ts` | Outside links, and the GitHub issues page as the contact. The only file that may hold them |
 | `lib/csp.ts` | Security policy: the page may only talk to its own site |
 
 The engine in `lib/nir` has no browser code, so it runs in Node for tests. Spectra are arrays of 66 values, from 400 to
@@ -134,5 +134,5 @@ The engine in `lib/nir` has no browser code, so it runs in Node for tests. Spect
 | GitHub Actions, `.github/workflows/check.yml` | On pull requests, or by hand. Never on pushes | Every check, and the browser tests in three browsers |
 | Vercel, `vercel.json` | On every deployment | `npm run build:vercel`. A failed check leaves the live site as it was |
 
-A deployment to the live site also needs `CONTACT_EMAIL`. `next.config.ts` sends the security policy from `lib/csp.ts` with
-every page.
+There is nothing to configure. The build reads `VERCEL_PROJECT_PRODUCTION_URL`, which Vercel sets by itself, for full links, the
+sitemap and link previews. `next.config.ts` sends the security policy from `lib/csp.ts` with every page.

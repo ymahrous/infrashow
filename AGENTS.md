@@ -39,7 +39,7 @@ npm run images       # retakes the app pictures
 npm run build:vercel # what Vercel runs: quick checks, build, search checks
 ```
 
-`BROWSER=chromium npm run sync` limits the browser tests to one browser; `sync.json` records which ones ran.
+`npm run sync -- --browser=chromium` limits the browser tests to one browser; `sync.json` records which ones ran.
 
 ## Rules that must hold
 
@@ -55,8 +55,9 @@ npm run build:vercel # what Vercel runs: quick checks, build, search checks
   `expect.poll`, not `waitForFunction`. Traces stay off for the same reason.
 - `MATS` is addressed by index. Add new materials at the end.
 - Heavy work runs on the main thread. Keep `pause()` between steps so the page can repaint.
-- `SITE_URL` and `CONTACT_EMAIL` are read when the site is built, not when it is visited. On Vercel, `scripts/build-vercel.mjs`
-  fills in `SITE_URL`.
+- The app reads one environment variable, `VERCEL_PROJECT_PRODUCTION_URL`, which Vercel sets by itself at build time. Do not add
+  variables that someone has to configure. `tests/unit/hosting.test.ts` checks this.
+- The way to reach the owner is `ISSUES` in `lib/sources.ts`. Issues are public, so every legal page that links there says so.
 - Every page must stay static. A page that needs a server would cost money and could see visitor data.
 - `agentRules` and `agentUpgrade` in `next.config.ts` stop the dev server from writing its own agent files. Leave them off.
 - The privacy policy describes Vercel as the host. If the site moves, or a Vercel feature that handles visitor data is turned

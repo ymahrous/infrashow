@@ -8,7 +8,7 @@ photographs it with a modelled silicon camera. Everything runs in the browser an
 
 ![InfraShow comparing how six surfaces look in colour and through an 850 nm filter](docs/spectrum.png)
 
-[Features](#features) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Accuracy](#accuracy-and-limits) · [Development](#development) · [Publishing](#publishing)
+[Features](#features) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Accuracy](#accuracy-and-limits) · [Development](#development) · [Publishing](#publishing-on-vercel)
 
 ## Features
 
@@ -94,13 +94,12 @@ proves it. `npm install` turns on a check that stops a commit when this was skip
 
 ## Publishing on Vercel
 
-The settings are in `vercel.json`, so there is nothing to configure by hand except the contact address.
+The settings are in `vercel.json`, and Vercel supplies the site address, so there are no environment variables to set.
 
-1. Put the project in a GitHub, GitLab or Bitbucket repository, then import it at [vercel.com/new](https://vercel.com/new).
-2. Before the first deployment, add the environment variable `CONTACT_EMAIL`. The privacy policy and terms show it, and the
-   live build stops without it, because privacy law expects a contact address.
-3. Deploy. From then on, every change to `main` goes live, and every other branch gets a private preview address.
-4. For your own domain, add it in the project settings and deploy once more, so links, the sitemap and previews use it.
+1. Import [the repository](https://github.com/ymahrous/infrashow) at [vercel.com/new](https://vercel.com/new) and press Deploy.
+2. From then on, every change to `main` goes live, and every other branch gets its own preview address.
+3. For your own domain, add it in the project settings and deploy once more, so links, the sitemap and previews use it. Make the
+   address without `www` the main one, because Vercel reports the shortest address to the build.
 
 **Checks come first.** Vercel runs `npm run build:vercel`: the quick checks, the build and the search checks. If one fails,
 the live site stays as it was. GitHub Actions adds the browser tests in Chromium, Firefox and WebKit on pull requests, or by
@@ -112,7 +111,8 @@ require "All checks passed".
 - Vercel's free Hobby plan is for personal or non-commercial use. A business needs a paid plan.
 - Leave Web Analytics and Speed Insights off, or describe them in the privacy policy first. The security policy also expects
   no outside scripts.
-- The site address comes from Vercel. Set `SITE_URL`, such as `https://example.com`, only to override it.
+- Keep "Enable access to System Environment Variables" on in the project settings. The live build stops without it, because the
+  site would not know its own address.
 - If you move to another host, update the host named in `app/privacy/page.tsx` and `lib/sources.ts`.
 
 ### Being found in search and AI answers
@@ -125,6 +125,11 @@ After the first publish, add the site to Google Search Console and Bing Webmaste
 
 The privacy policy is in `app/privacy/page.tsx` and the terms are in `app/terms/page.tsx`. They describe what the app does
 today. Have a lawyer review them for the countries you focus on.
+
+## Questions and problems
+
+Open an [issue on GitHub](https://github.com/ymahrous/infrashow/issues). Issues are public, so leave out personal details. The
+site links to the same page, from `ISSUES` in `lib/sources.ts`.
 
 ## Fonts
 
