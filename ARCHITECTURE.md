@@ -84,7 +84,7 @@ Everything above runs in the visitor's browser, on the main thread, one photo at
 | `lib/export.ts` | Full-size rendering and file names |
 | `lib/zip.ts` | ZIP writer |
 | `lib/history.ts` | History, usage counts and the visitor's choice |
-| `lib/site.ts` | Owner, dates, page titles, descriptions and structured data |
+| `lib/site.ts` | Owner, dates (shown as month and year), page titles, descriptions and structured data |
 | `lib/faq.ts` | Questions and answers, shared by the pages, structured data and `llms.txt` |
 | `lib/sources.ts` | Outside links. The only file that may hold them |
 | `lib/csp.ts` | Security policy: the page may only talk to its own site |

@@ -75,6 +75,8 @@ npm run build:vercel # what Vercel runs: quick checks, build, search checks
 
 - Plain, short, sentence case, British spelling. Write for someone who has never heard of infrared.
 - Answer the question in the first sentence, then explain.
+- "Last updated" shows the month and year only, through `monthYear` in `lib/site.ts`. Structured data and the sitemap keep the
+  full date, which search engines expect.
 - Button names in the guide and answers must match the interface. `tests/unit/content.test.ts` checks this.
 
 ## Commits
