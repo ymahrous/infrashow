@@ -4,7 +4,7 @@ import JsonLd from '@/components/JsonLd';
 import Sources, { Updated } from '@/components/Sources';
 import { lam } from '@/lib/nir';
 import { SENSORS } from '@/lib/nir/optics';
-import { SCIENCE, pageGraph, pageMetadata } from '@/lib/site';
+import { PRIVACY, SCIENCE, pageGraph, pageMetadata } from '@/lib/site';
 import { SOURCES } from '@/lib/sources';
 
 export const metadata = pageMetadata(SCIENCE, true);
@@ -69,13 +69,13 @@ export default function Page() {
         <ul className="points">
           <li><strong>It is an estimate.</strong> A colour photo holds no infrared data. Two black shirts can look alike here and differ in real NIR.</li>
           <li><strong>Whole photos have not been validated.</strong> The optical data and several materials are checked against published measurements, but results have not been compared with real NIR photos of the same scenes.</li>
-          <li><strong>The material guess can be wrong.</strong> Hair, fabric, wood, metal and glass are never detected automatically and need labelling in Materials.</li>
+          <li><strong>The material guess can be wrong.</strong> Hair, fabric, wood, metal and glass are never detected automatically and need labelling with Fix areas.</li>
           <li><strong>It cannot reveal hidden things.</strong> Veins, ink under paint and objects behind fabric are not in the photo. Do not use it for medical, forensic, security or crop decisions.</li>
           <li><strong>Shadows do not move.</strong> LED settings change the light&apos;s colour and falloff, while the original shadows remain.</li>
         </ul></section>
 
       <section className="band" id="privacy"><div className="wrap"><h2>Your photos stay on your device</h2>
-        <p>All processing happens in this page. Photos are not uploaded, and there are no accounts, trackers or outside services. The browser&apos;s local storage holds your camera and download settings, small previews of recent photos and usage counts. You can turn history off or clear it on the <Link href="/history">History page</Link>.</p>
+        <p>All processing happens in this page. Photos are not uploaded, and there are no accounts, trackers or outside services. Your browser keeps your settings and, only if you agree, a small history of previews and counts. The <Link href={PRIVACY.path}>privacy policy</Link> has the details.</p>
         <p><Link className="file main" href="/">Open the simulator</Link></p></div></section>
       <Sources list={[SOURCES.sun, SOURCES.skin, SOURCES.blood, SOURCES.nasa]} />
       <JsonLd graph={pageGraph(SCIENCE, 'TechArticle', { citation: [SOURCES.sun.url, SOURCES.skin.url, SOURCES.blood.url] })} />

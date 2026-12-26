@@ -36,3 +36,10 @@ export function saveBlob(b: Blob, filename: string) {
   const url = URL.createObjectURL(b), a = document.createElement('a'); a.href = url; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 export const pause = (ms = 20) => new Promise<void>(r => setTimeout(r, ms)); // lets the page repaint between heavy steps
+
+/** Turns a picture that ships with the app into a file, so the sample takes the same path as anyone's photo. */
+export async function pictureFile(src: string, name: string): Promise<File> {
+  const img = new Image(); img.src = src; await img.decode();
+  const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext('2d')!.drawImage(img, 0, 0);
+  return new File([await encode(c, 'jpeg')], name, { type: 'image/jpeg' });
+}
