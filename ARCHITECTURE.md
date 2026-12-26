@@ -110,7 +110,7 @@ The engine in `lib/nir` has no browser code, so it runs in Node for tests. Spect
 | `scripts/install-hooks.mjs` | Turns on the check before each commit |
 | `scripts/build-vercel.mjs` | What Vercel runs: checks the settings, runs the quick checks, builds, then checks the result |
 | `scripts/check-standalone.mjs` | Fails on outside services, keys, workers or extra packages |
-| `scripts/check-seo.mjs` | Reads the built pages as a crawler would |
+| `scripts/check-seo.mjs` | Starts the built site and reads every page by address, as a crawler would |
 | `scripts/make-images.mjs` | Retakes the app pictures, share image and icons |
 | `scripts/sample-scene.py` | Draws the sample scene |
 | `scripts/reference-data.py` | Rebuilds the reference curves for the model tests |

@@ -57,6 +57,7 @@ npm run build:vercel # what Vercel runs: quick checks, build, search checks
 - Heavy work runs on the main thread. Keep `pause()` between steps so the page can repaint.
 - The app reads one environment variable, `VERCEL_PROJECT_PRODUCTION_URL`, which Vercel sets by itself at build time. Do not add
   variables that someone has to configure. `tests/unit/hosting.test.ts` checks this.
+- Never read files inside `.next` in a check. Vercel builds with an adapter that names them differently, so ask the running site.
 - The way to reach the owner is `ISSUES` in `lib/sources.ts`. Issues are public, so every legal page that links there says so.
 - Every page must stay static. A page that needs a server would cost money and could see visitor data.
 - `agentRules` and `agentUpgrade` in `next.config.ts` stop the dev server from writing its own agent files. Leave them off.
