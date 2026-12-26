@@ -124,6 +124,22 @@ figure{margin:0}figcaption{color:var(--dim);font-size:.9375rem;padding-top:10px}
 .field output{font-weight:600;font-variant-numeric:tabular-nums}
 .field.big output{font-size:1.75rem;font-weight:750;line-height:1}
 
+/* simple or expert */
+.seg,.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;background:var(--tint);border-radius:var(--r1)}
+.seg button,.tabs button{border-color:transparent;background:none;padding:8px 6px;min-width:0}
+.seg button[aria-pressed=true],.tabs button[aria-selected=true]{background:var(--bg);border-color:var(--accent);box-shadow:none;color:var(--accent)}
+.dials{display:grid;gap:20px;padding-block:6px}
+.dial{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}.dial>label{font-weight:600}.dial>input,.dial>.help{grid-column:1/-1;width:100%}
+.num{display:flex;align-items:center;gap:8px}.num input{font:600 1rem var(--font);width:5.2em;min-height:44px;padding:6px 10px;text-align:right;border:1px solid var(--edge);border-radius:var(--r1);background:var(--bg);color:var(--ink)}.num span{min-width:2.6em;color:var(--dim)}
+.bench{display:grid;gap:32px 36px;align-content:start;min-width:0}.bench>div{display:grid;gap:10px;align-content:start;min-width:0}.bench h2{font-size:1.05rem}
+.spread{width:100%;height:13rem;display:block;background:var(--soft);border-radius:var(--r1)}
+.figures{margin:0;display:grid;gap:14px 24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.5rem),1fr))}.wide .figures{grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr))}.figures dt{color:var(--dim)}.figures dd{margin:0;font-weight:650;font-size:1.25rem;line-height:1.35}.figures dd.help{font-weight:400;font-size:.9375rem;line-height:1.45}
+@media(min-width:58em){.expert .panel{grid-row:1/span 2;grid-column:2}.expert .bench{grid-column:1}}
+@media(min-width:80em){.expert .bench{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.bench .wide{grid-column:1/-1}}
+/* on phones the photo stays in sight while the settings scroll past below it */
+@media(max-width:57.99em) and (min-height:600px){html:has(.expert){scroll-padding-top:calc(34dvh + 90px)}.expert>section:first-child{display:contents}.expert .fit{position:sticky;top:68px;z-index:5;width:100%;max-width:min(100%,calc(34dvh*var(--r)))}.expert .stage{box-shadow:0 0 0 8px var(--bg)}.expert{gap:14px}.expert .under,.expert .say{padding-top:0}}
+@media(max-width:20em){.tabs{grid-auto-flow:row;grid-template-columns:1fr 1fr}}
+
 /* batch and history */
 .all{padding-block:32px 40px;display:grid;gap:20px}
 .head{display:flex;flex-wrap:wrap;gap:14px 24px;justify-content:space-between;align-items:end}.head p{color:var(--dim);max-width:62ch;margin-top:6px}
@@ -158,7 +174,7 @@ dialog{border:0;border-radius:var(--r2);background:var(--bg);color:var(--ink);pa
 .steps p{color:var(--dim);margin-top:4px}
 .walk{list-style:none;counter-reset:w;margin:0;padding:0;display:grid;gap:clamp(36px,6vw,72px)}
 .walk>li{counter-increment:w;display:grid;gap:20px 48px;align-items:center}.walk .txt{display:grid;gap:10px;align-content:start}.walk h2::before{content:counter(w) ". ";color:var(--accent)}
-.walk img{border-radius:var(--r2);border:1px solid var(--line);width:100%}
+.shot,.walk img{border-radius:var(--r2);border:1px solid var(--line);width:100%}
 @media(min-width:55em){.walk>li{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
 .points{margin:0;padding-left:20px;display:grid;gap:12px;max-width:74ch}
 .words{margin:0;display:grid;gap:20px 48px;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))}.words dt{font-weight:700}.words dd{margin:4px 0 0}
@@ -168,6 +184,7 @@ dialog{border:0;border-radius:var(--r2);background:var(--bg);color:var(--ink);pa
 .tiles{list-style:none;margin:0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 .tiles div{display:grid;grid-template-columns:1fr 1fr;height:96px;border-radius:var(--r1);overflow:hidden}.tiles strong{display:block;font-size:1.5rem;line-height:1.2;margin-top:8px;font-weight:750;font-variant-numeric:tabular-nums}
 .chart{width:100%;height:20rem;display:block}
+.names{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px}.names i{display:inline-block;width:.7em;height:.7em;border-radius:2px;margin-right:6px}
 .chart text{font:500 .875rem var(--font);fill:var(--ink)}.chart .ax{fill:var(--dim);font-weight:400}
 table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:13px 16px 13px 0;border-bottom:1px solid var(--line);vertical-align:top}thead th{color:var(--dim);font-weight:500}tbody th{font-weight:600}
 .stack tbody th{width:22%}.stack td:last-child{width:30%}.four td{width:auto!important}caption{text-align:left;font-weight:600;padding-bottom:4px}

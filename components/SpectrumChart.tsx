@@ -12,7 +12,8 @@ export default function SpectrumChart({ params, colours }: { params: Params; col
   const ref = useRef<SVGSVGElement>(null), [{ W, k }, setSize] = useState({ W: 900, k: 1 });
   useEffect(() => { const ro = new ResizeObserver(() => ref.current && setSize({ W: ref.current.clientWidth || 900, k: parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1 })); ro.observe(ref.current!); return () => ro.disconnect(); }, []);
   // k is the reader's text size, so labels never outgrow the space kept for them
-  const small = W < 560 * k, right = (small ? 92 : 172) * k, H = 320 * k, LEFT = 38 * k, BOTTOM = 48 * k, TOP = 10 * k, gap = 19 * k, tight = W - LEFT - right < 210 * k;
+  const small = W < 560 * k, bare = W < 210 * k, right = (bare ? 8 : small ? 92 : 172) * k, // bare: no room beside the graph, so the names go below it
+    H = 320 * k, LEFT = 38 * k, BOTTOM = 48 * k, TOP = 10 * k, gap = 19 * k, tight = W - LEFT - right < 210 * k;
   const X = (l: number) => LEFT + (l - 400) / 600 * (W - LEFT - right), Y = (v: number) => TOP + (1 - Math.min(1, v)) * (H - TOP - BOTTOM);
   const path = (c: number[]) => POINTS.map((l, i) => `${i ? 'L' : 'M'}${X(l).toFixed(1)} ${Y(c[i]).toFixed(1)}`).join('');
   const { light, sensor, filter, nm, width } = params;
@@ -24,7 +25,8 @@ export default function SpectrumChart({ params, colours }: { params: Params; col
   labels.forEach((o, i) => { if (i) o.y = Math.max(o.y, labels[i - 1].y + gap); });
   for (let i = labels.length - 1, max = H - BOTTOM; i >= 0; i--, max -= gap) labels[i].y = Math.min(labels[i].y, max);
 
-  return (
+  const name = (m: number) => small ? MATS[m].name.split(/ and |,/)[0] : MATS[m].name;
+  return (<>
     <svg ref={ref} className="chart" role="img" aria-label="Reflectance by wavelength for the materials in the photo, with the camera response">
       <defs><linearGradient id="visible">{STOPS.map(([o, c]) => <stop key={o} offset={o} stopColor={c} />)}</linearGradient></defs>
       {[0, .25, .5, .75, 1].map(v => <g key={v}><line x1={LEFT} x2={W - right} y1={Y(v)} y2={Y(v)} stroke="var(--line)" />
@@ -36,8 +38,9 @@ export default function SpectrumChart({ params, colours }: { params: Params; col
         : <><text className="ax" x={X(550)} y={H - 4 * k} textAnchor="middle">visible</text><text className="ax" x={X(850)} y={H - 4 * k} textAnchor="middle">near-infrared, nm</text></>}
       {lines.map(o => <g key={o.m} fill="none"><path d={path(o.c)} stroke="var(--bg)" strokeWidth={6} />
         <path d={path(o.c)} stroke={o.m === IX.carbon ? 'var(--ink)' : MATS[o.m].col} strokeWidth={3} /></g>)}
-      {labels.map(o => <g key={o.m}><rect x={W - right + 6 * k} y={o.y - 5 * k} width={10 * k} height={10 * k} rx={2} fill={MATS[o.m].col} />
-        <text x={W - right + 21 * k} y={o.y + 5 * k}>{small ? MATS[o.m].name.split(/ and |,/)[0] : MATS[o.m].name}</text></g>)}
+      {!bare && labels.map(o => <g key={o.m}><rect x={W - right + 6 * k} y={o.y - 5 * k} width={10 * k} height={10 * k} rx={2} fill={MATS[o.m].col} />
+        <text x={W - right + 21 * k} y={o.y + 5 * k}>{name(o.m)}</text></g>)}
     </svg>
-  );
+    {bare && <ul className="names">{labels.map(o => <li key={o.m}><i style={{ background: MATS[o.m].col }} />{name(o.m)}</li>)}</ul>}
+  </>);
 }

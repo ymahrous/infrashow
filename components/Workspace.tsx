@@ -14,14 +14,17 @@ import { ZipWriter } from '@/lib/zip';
 
 export interface Photo { id: string; file: File; name: string; w: number; h: number; before: string; after: string; /** settings the output was made with */ made: string; /** goes up when materials are edited */ rev: number; labels: Uint8Array | null }
 export interface Scene { id: string; img: HTMLImageElement; photo: Pixels; low: Pixels; analysis: Analysis; matte: Matte }
+/** Simple shows the looks, Expert every setting with numbers and graphs. */
+export type Mode = 'simple' | 'expert';
 export interface Job { done: number; total: number }
 interface Value {
   photos: Photo[]; active: string | null; params: Params; options: ExportOptions; status: string; job: Job | null; pending: number;
+  mode: Mode; setMode(m: Mode): void;
   setActive(id: string): void; setParams(p: Params): void; setOptions(o: ExportOptions): void; add(files: Iterable<File>): void; remove(id: string): void; clear(): void;
   scene(id: string): Promise<Scene>; relabel(id: string, s: Scene): void; save(id: string): void; saveAll(): void; cancel(): void;
 }
 export const MAX_PHOTOS = 60;
-const PREVIEW = 1100, ANALYSIS = 480, KEEP = 4, SETTINGS = 'nir-camera', OPTIONS = 'nir-export';
+const PREVIEW = 1100, ANALYSIS = 480, KEEP = 4, SETTINGS = 'nir-camera', OPTIONS = 'nir-export', MODE = 'nir-mode';
 const Ctx = createContext<Value | null>(null);
 export const useWorkspace = () => { const v = useContext(Ctx); if (!v) throw new Error('Workspace missing'); return v; };
 const stamp = (p: Params, x: { rev: number }) => JSON.stringify(p) + x.rev;
@@ -31,13 +34,14 @@ const MAX_BYTES = 200e6;
 const isImage = (f: File) => f.size <= MAX_BYTES && !/svg/i.test(f.type + f.name.slice(-5)) && (f.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif|tiff?)$/i.test(f.name));
 
 export default function Workspace({ children }: { children: React.ReactNode }) {
-  const [photos, setPhotos] = useState<Photo[]>([]), [active, setActive] = useState<string | null>(null), [params, setP] = useState<Params>(DEFAULTS), [options, setO] = useState<ExportOptions>(EXPORT_DEFAULTS);
+  const [photos, setPhotos] = useState<Photo[]>([]), [active, setActive] = useState<string | null>(null), [params, setP] = useState<Params>(DEFAULTS), [options, setO] = useState<ExportOptions>(EXPORT_DEFAULTS), [mode, setM] = useState<Mode>('simple');
   const [status, setStatus] = useState(''), [job, setJob] = useState<Job | null>(null);
   const live = useRef({ photos, params, active, options }); live.current = { photos, params, active, options };
   const scenes = useRef(new Map<string, Promise<Scene>>()), stop = useRef(false), running = useRef(false);
 
-  useEffect(() => { try { setP(restore(localStorage.getItem(SETTINGS))); setO(restoreExport(localStorage.getItem(OPTIONS))); } catch {} }, []);
+  useEffect(() => { try { setP(restore(localStorage.getItem(SETTINGS))); setO(restoreExport(localStorage.getItem(OPTIONS))); setM(localStorage.getItem(MODE) === 'expert' ? 'expert' : 'simple'); } catch {} }, []);
   const setParams = useCallback((p: Params) => { setP(p); try { localStorage.setItem(SETTINGS, JSON.stringify(p)); } catch {} }, []);
+  const setMode = useCallback((m: Mode) => { setM(m); try { localStorage.setItem(MODE, m); } catch {} }, []);
   const setOptions = useCallback((o: ExportOptions) => { setO(o); try { localStorage.setItem(OPTIONS, JSON.stringify(o)); } catch {} }, []);
 
   /* A decoded photo with its material map takes many megabytes, so only the last few are kept; the rest are rebuilt when needed. */
@@ -97,7 +101,7 @@ export default function Workspace({ children }: { children: React.ReactNode }) {
   useEffect(() => { if (!exporting) return; const f = (e: BeforeUnloadEvent) => e.preventDefault(); addEventListener('beforeunload', f); return () => removeEventListener('beforeunload', f); }, [exporting]);
 
   const pending = photos.filter(x => x.made !== stamp(params, x)).length;
-  const value = useMemo<Value>(() => ({ photos, active, params, options, status, job, pending, setActive, setParams, setOptions, add, remove, clear, scene, relabel, save, saveAll, cancel }),
-    [photos, active, params, options, status, job, pending, setParams, setOptions, add, remove, clear, scene, relabel, save, saveAll, cancel]);
+  const value = useMemo<Value>(() => ({ photos, active, params, options, status, job, pending, mode, setMode, setActive, setParams, setOptions, add, remove, clear, scene, relabel, save, saveAll, cancel }),
+    [photos, active, params, options, status, job, pending, mode, setMode, setParams, setOptions, add, remove, clear, scene, relabel, save, saveAll, cancel]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -4,7 +4,9 @@ import { IX, LIN, M, matte } from '@/lib/nir';
 import type { ExportOptions } from '@/lib/export';
 import { materialAt } from '@/lib/pipeline';
 import { pictureFile } from '@/lib/image';
+import Bench from './Bench';
 import Controls from './Controls';
+import ExpertControls from './ExpertControls';
 import HistoryAsk from './HistoryAsk';
 import MaterialPanel from './MaterialPanel';
 import SpectrumChart from './SpectrumChart';
@@ -18,7 +20,7 @@ import type { Scene } from './Workspace';
 const VIEWS: [View, string][] = [['cmp', 'Compare'], ['pairs', 'Side by side'], ['nir', 'Infrared only'], ['mat', 'Fix areas']];
 
 export default function Simulator() {
-  const w = useWorkspace(), { photos, active, params, options, job } = w;
+  const w = useWorkspace(), { photos, active, params, options, job, mode } = w, expert = mode === 'expert';
   const [scene, setScene] = useState<Scene | null>(null), [view, setView] = useState<View>('cmp'), [material, setMaterial] = useState(IX.foliage), [brush, setBrush] = useState(10);
   const [undos, setUndos] = useState<Uint8Array[]>([]), [drop, setDrop] = useState(false);
   const at = photos.findIndex(x => x.id === active), photo = photos[at], many = photos.length > 1;
@@ -65,7 +67,7 @@ export default function Simulator() {
       <div className="wrap title"><h1>{many ? 'Your photos' : 'Your photo'} in near-infrared</h1><div className="row">{picker('file', 'Add photos')}
         {many && <button type="button" disabled={!!job} onClick={() => w.save(photo.id)}>Save this photo</button>}
         <button type="button" className="main" disabled={!!job} onClick={() => many ? w.saveAll() : w.save(photo.id)}>{many ? `Save all ${photos.length} photos` : 'Save photo'}</button></div></div>
-      <div className="wrap app">
+      <div className={expert ? 'wrap app expert' : 'wrap app'}>
         <section aria-label="Photo">
           {shown ? <Stage photo={shown.photo} analysis={shown.analysis} matte={shown.matte} params={params} view={view} material={material} brush={brush} onBeforeEdit={keep} onEdited={remap} />
             : <div className="fit" style={{ '--ar': photo.w ? photo.w / photo.h : 1.5 } as React.CSSProperties}><div className="stage wait"><span>Looking at your photo</span></div></div>}
@@ -78,13 +80,15 @@ export default function Simulator() {
           {shown && view === 'mat' && <MaterialPanel share={[...shown.matte.share]} material={material} brush={brush} canUndo={undos.length > 0} onMaterial={setMaterial} onBrush={setBrush} onUndo={undo} onReset={reset} />}
         </section>
         <div className="panel">
-          <Controls params={params} onChange={w.setParams} />
+          <div className="seg" role="group" aria-label="Mode">{([['simple', 'Simple'], ['expert', 'Expert']] as const).map(([m, t]) => <button key={m} type="button" aria-pressed={mode === m} onClick={() => w.setMode(m)}>{t}</button>)}</div>
+          {expert ? <ExpertControls params={params} onChange={w.setParams} /> : <Controls params={params} onChange={w.setParams} />}
           <details><summary>Saving options</summary><div>
             {option('content', 'What to save', [['nir', 'Infrared picture only'], ['pair', 'Original and infrared together']])}
             {option('format', 'File type', [['png', 'PNG, best quality'], ['jpeg', 'JPEG, smaller file']])}
             {option('size', 'Size', [[1600, 'Medium, up to 1,600 px'], [2600, 'Large, up to 2,600 px'], [4000, 'Very large, up to 4,000 px (slow)']])}
           </div></details>
         </div>
+        {expert && shown && <Bench scene={shown} params={params} colours={colours} />}
       </div>
       {shown && <div className="wrap"><HistoryAsk /></div>}
       {many && <section className="wrap all"><div className="head"><div><h2>All your photos</h2><p>The look you pick applies to every photo. Select one to see it large.</p></div><button type="button" disabled={!!job} onClick={w.clear}>Remove all</button></div>
@@ -92,8 +96,8 @@ export default function Simulator() {
           <button type="button" className="pair" aria-pressed={x.id === active} aria-label={`View ${x.name}, photo ${i + 1}`} onClick={() => { w.setActive(x.id); document.getElementById('content')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }}>
             <span>{x.before && <img src={x.before} alt="" />}<b>Original</b></span><span>{x.after ? <img src={x.after} alt="" /> : <em>Waiting</em>}<b>Infrared</b></span></button>
           <div className="cap"><span title={x.name}>{x.name}</span><button type="button" disabled={!!job} aria-label={`Save ${x.name}`} onClick={() => w.save(x.id)}>Save</button><button type="button" disabled={!!job} aria-label={`Remove ${x.name}`} onClick={() => w.remove(x.id)}>Remove</button></div></li>)}</ul></section>}
-      {shown && <section className="band"><div className="wrap"><details><summary>See the science behind this photo</summary><div className="inner">
-        <p>Each line shows how much light one material sends back, averaged over the photo with its shadows. The shaded area is the light this camera can see.</p>
+      {shown && !expert && <section className="band"><div className="wrap"><details><summary>See the science behind this photo</summary><div className="inner">
+        <p>Each line shows how much light one material sends back, averaged over the photo with its shadows. The shaded area is the light this camera can see. For more graphs and exact numbers, switch to Expert.</p>
         <SpectrumChart params={params} colours={colours} /></div></details></div></section>}
     </div>
   );
