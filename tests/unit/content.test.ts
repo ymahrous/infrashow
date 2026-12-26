@@ -17,7 +17,7 @@ test('answers name real looks and stay short enough to quote', () => {
   for (const { q, a } of ALL) { const n = a.split(/\s+/).length; assert.ok(n >= 12 && n <= 75, `${q} ${n} words`); assert.match(q, /\?/); } assert.equal(new Set(ALL.map(x => x.q)).size, ALL.length);
 });
 test('the privacy policy covers what privacy laws ask for', () => {
-  for (const part of ['Who is responsible', 'What stays on your device', 'What the web host receives', 'IP address', 'legitimate interest', 'United States', 'how long', 'Your rights', 'withdraw consent', 'data protection authority', 'Children', 'Changes']) assert.ok(privacy.includes(part), part); assert.ok(privacy.includes('mailto:${CONTACT}'));
+  for (const part of ['Who is responsible', 'What stays on your device', 'What the web host receives', 'IP address', 'legitimate interest', 'United States', 'how long', 'If you open an issue', 'Your rights', 'withdraw consent', 'data protection authority', 'Children', 'Changes']) assert.ok(privacy.includes(part), part);
 });
 test('the privacy policy lists everything the app stores', () => {
   const keys = new Set([...['lib/history.ts', 'components/Workspace.tsx'].map(read).join('\n').matchAll(/'(nir-[\w-]+)'/g)].map(m => m[1])); keys.delete('nir-');
