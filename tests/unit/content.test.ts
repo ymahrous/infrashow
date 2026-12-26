@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { ALL } from '../../lib/faq';
 import { PRESETS } from '../../lib/presets';
-import { INDEXED, OWNER } from '../../lib/site';
+import { INDEXED, LEGAL_UPDATED, OWNER, UPDATED, monthYear } from '../../lib/site';
 
 const read = (f: string) => readFileSync(f, 'utf8'), app = ['Simulator', 'Controls', 'MaterialPanel', 'HistoryAsk', 'HistoryView'].map(f => read(`components/${f}.tsx`)).join('\n'), guide = read('app/how-to-use/page.tsx'), privacy = read('app/privacy/page.tsx'), terms = read('app/terms/page.tsx');
 
@@ -27,3 +27,6 @@ test('the terms protect both sides', () => {
   assert.equal(OWNER, 'InfraShow'); for (const part of ['stay yours', 'estimates', 'medical, forensic, security', 'All rights are reserved', 'As far as the law allows', 'cannot be limited by law', 'as a consumer']) assert.ok(terms.includes(part), part);
 });
 test('page titles and descriptions fit search results', () => { for (const p of INDEXED) { const t = `${p.title} | InfraShow`.length; assert.ok(t >= 30 && t <= 65, `${p.path} title ${t}`); assert.ok(p.description.length >= 110 && p.description.length <= 160, `${p.path} description ${p.description.length}`); } });
+test('people see the month and year of an update, machines the full date', () => {
+  assert.equal(monthYear('2026-12-26'), 'December 2026'); assert.equal(monthYear('2027-01-01'), 'January 2027'); assert.equal(monthYear('2027-01-31'), 'January 2027'); for (const d of [UPDATED, LEGAL_UPDATED]) assert.match(d, /^\d{4}-\d\d-\d\d$/);
+});

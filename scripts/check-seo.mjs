@@ -5,6 +5,7 @@ const dir = '.next/server/app', origin = (process.env.SITE_URL ?? '').replace(/\
 const text = s => s.replace(/<!--.*?-->/gs, '').replace(/<[^>]+>/g, ' ').replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 const attr = (tag, a) => { const m = new RegExp(`\\s${a}="([^"]*)"`, 'i').exec(tag); return m && text(m[1]); };
 const files = readdirSync(dir).filter(f => f.endsWith('.html') && !f.startsWith('_')), html = Object.fromEntries(files.map(f => [f, readFileSync(`${dir}/${f}`, 'utf8')])), seen = { title: {}, description: {} }, indexed = [];
+const MONTH = /^Last updated (January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b/;
 const made = f => existsSync(`${dir}/${f}.body`) ? readFileSync(`${dir}/${f}.body`, 'utf8') : (note(f, 'missing'), '');
 const ids = Object.fromEntries(files.map(f => [f, new Set([...html[f].matchAll(/\sid="([^"]+)"/g)].map(m => m[1]))]));
 
@@ -15,6 +16,7 @@ for (const f of files) { const h = html[f], tags = [...h.matchAll(/<(?:meta|link
   for (const m of h.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)) { const href = m[1]; if (/^https?:/.test(href) || (process.env.CONTACT_EMAIL && href === `mailto:${process.env.CONTACT_EMAIL}`)) continue; const [p, hash] = href.split('#'); if (p && !p.startsWith('/')) { note(f, `unexpected link: ${href}`); continue; }
     const to = p ? `${p.replace(/^\/|\/$/g, '') || 'index'}.html` : f; if (!html[to]) note(f, `broken link ${href}`); else if (hash && !ids[to]?.has(hash)) note(f, `no #${hash} on ${to}`); }
   for (const p of ['privacy', 'terms']) if (!h.includes(`href="/${p}"`)) note(f, `no link to the ${p} page`); if (!/All rights reserved/.test(h)) note(f, 'no copyright line');
+  const dated = /Last updated.{0,24}/.exec(text(h.replace(/<script\b.*?<\/script>/gs, ''))); if (dated && !MONTH.test(dated[0])) note(f, `shows more than month and year: ${dated[0]}`);
   if (/noindex/.test(meta('robots') ?? '')) continue; indexed.push(f);
   const title = text(/<title>(.*?)<\/title>/s.exec(h)?.[1] ?? ''), description = meta('description') ?? '';
   if (title.length < 30 || title.length > 65) note(f, `title has ${title.length} characters`); if (description.length < 110 || description.length > 160) note(f, `description has ${description.length} characters`);
@@ -26,7 +28,7 @@ for (const f of files) { const h = html[f], tags = [...h.matchAll(/<(?:meta|link
   if (origin) { const path = f === 'index.html' ? '/' : `/${f.slice(0, -5)}`, link = tags.find(x => attr(x, 'rel') === 'canonical'), canonical = link && attr(link, 'href'); if (canonical?.replace(/\/$/, '') !== (origin + path).replace(/\/$/, '')) note(f, `canonical is ${canonical}`); if (meta('og:image') !== `${origin}/og.png`) note(f, `preview image is ${meta('og:image')}`);
     if (!made('sitemap.xml').includes(`<loc>${origin}${path}</loc>`)) note(f, 'missing from the sitemap'); } }
 if (process.env.CONTACT_EMAIL && !html['privacy.html']?.includes(`href="mailto:${process.env.CONTACT_EMAIL}"`)) note('privacy.html', 'no contact address');
-for (const f of ['llms.txt', 'manifest.webmanifest']) made(f); if (!existsSync('public/og.png')) note('og.png', 'missing');
+made('manifest.webmanifest'); if (!MONTH.test(/Last updated.*/.exec(made('llms.txt'))?.[0] ?? '')) note('llms.txt', 'does not show the month and year of the last update'); if (!existsSync('public/og.png')) note('og.png', 'missing');
 if (indexed.includes('history.html')) note('history.html', 'should be noindex'); if (/Disallow: \/\s*$/m.test(made('robots.txt'))) note('robots.txt', 'blocks the whole site');
 if (origin && (made('sitemap.xml').match(/<loc>/g) ?? []).length !== indexed.length) note('sitemap.xml', 'lists the wrong pages');
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
