@@ -6,5 +6,6 @@ export const SOURCES = {
   wood: { label: 'Wikipedia, Infrared photography', note: 'The Wood effect and the wavelengths used in photography', url: 'https://en.wikipedia.org/wiki/Infrared_photography' },
   sun: { label: 'ASTM G-173 reference solar spectra', note: 'The sunlight curve used by the simulator', url: 'https://www.nlr.gov/grid/solar-resource/spectra-am1.5' },
   skin: { label: 'NIST, reference data set of human skin reflectance', note: 'Used to check the skin model', url: 'https://nvlpubs.nist.gov/nistpubs/jres/122/jres.122.026.pdf' },
-  blood: { label: 'Oregon Medical Laser Center, haemoglobin absorption', note: 'Blood absorption values used in the skin model', url: 'https://omlc.org/spectra/hemoglobin/summary.html' }
+  blood: { label: 'Oregon Medical Laser Center, haemoglobin absorption', note: 'Blood absorption values used in the skin model', url: 'https://omlc.org/spectra/hemoglobin/summary.html' },
+  host: { label: 'GitHub General Privacy Statement', note: 'How the web host handles visitor data', url: 'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement' }
 } satisfies Record<string, Source>;
