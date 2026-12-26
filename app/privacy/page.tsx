@@ -1,0 +1,29 @@
+import Link from 'next/link';
+import JsonLd from '@/components/JsonLd';
+import { Updated } from '@/components/Sources';
+import { CONTACT, LEGAL_UPDATED, OWNER, PRIVACY, pageGraph, pageMetadata } from '@/lib/site';
+import { SOURCES } from '@/lib/sources';
+
+export const metadata = pageMetadata(PRIVACY);
+export default function Page() {
+  return (
+    <article className="doc">
+      <div className="wrap title"><h1>Privacy policy</h1><p className="lead">Your photos never leave your device. {OWNER} has no accounts, cookies, trackers or advertising, and does not sell or share personal data.</p><Updated date={LEGAL_UPDATED} /></div>
+      <div className="wrap"><div className="legal">
+        <section><h2>Who is responsible</h2><p>{OWNER} owns and runs this site.{CONTACT && <> Write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a> about anything on this page.</>}</p></section>
+        <section><h2>What stays on your device</h2><p>Your browser stores these items. {OWNER} never receives them.</p><ul className="points">
+          <li><strong>Your settings</strong> for looks and saving, so they are there next time. They are stored only when you change them.</li>
+          <li><strong>Your history</strong>, only if you say yes: small previews, file names, dates, settings and usage counts.</li>
+          <li><strong>Your answer</strong> to the history question.</li></ul>
+          <p>They stay until you delete them. You can clear or switch off history on the <Link href="/history">History page</Link>, and remove everything by clearing this site’s data in your browser.</p></section>
+        <section><h2>What the web host receives</h2><p>This site is hosted on GitHub Pages. As with any website, your browser sends your IP address and basic technical details when it loads a page, and GitHub logs IP addresses for security. {OWNER} does not have access to those logs. GitHub is based in the United States and decides how long it keeps them, as set out in the <a href={SOURCES.host.url} rel="noopener">{SOURCES.host.label}</a>.</p>
+          <p>Where the law asks for a legal basis, it is the legitimate interest in keeping the site secure and available.</p></section>
+        <section><h2>If you write to us</h2><p>Your message and address are used only to answer you, on the basis of the legitimate interest in replying, and are deleted when they are no longer needed.</p></section>
+        <section><h2>Your rights</h2><p>Depending on where you live, you can ask to see, correct, delete, limit or move your personal data, object to its use, and withdraw consent at any time. Using these rights costs nothing and never affects how the site treats you. You can also complain to your local data protection authority. Because {OWNER} holds no data about visitors unless they write to us, most requests can be met by clearing your own browser.</p></section>
+        <section><h2>Children</h2><p>{OWNER} does not knowingly collect personal data from anyone, including children.</p></section>
+        <section><h2>Changes</h2><p>If this policy changes, the new version and its date appear here.</p></section>
+      </div></div>
+      <JsonLd graph={pageGraph(PRIVACY, 'WebPage', { dateModified: LEGAL_UPDATED })} />
+    </article>
+  );
+}
