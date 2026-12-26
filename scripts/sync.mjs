@@ -1,6 +1,7 @@
 /* Keeps code, docs, SEO and tests in step.
    npm run sync           after any change: moves the page dates, runs every check and test, then records the result in sync.json
    npm run sync -- --no-browser   the same without the browser tests
+   npm run sync -- --browser=chromium   the same in one browser, for machines without the others
    npm run check:sync     quick check, run before each commit, by GitHub Actions and by Vercel
    npm run check:sync -- --base origin/main   also requires a change to the app to come with changed tests and docs */
 import { spawnSync } from 'node:child_process';
@@ -44,7 +45,7 @@ if (args.includes('--check')) {
   if (problems.length) fail('Fix these first:');
   const d = new Date(), today = `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, '0')}-${`${d.getDate()}`.padStart(2, '0')}`, now = state(), move = (name, on) => { if (on) writeFileSync('lib/site.ts', read('lib/site.ts').replace(new RegExp(`(\\b${name} = ')[\\d-]+`), (_, a) => a + today)); };
   move('(?<!LEGAL_)UPDATED', saved.content !== now.content); move('LEGAL_UPDATED', saved.legal !== now.legal);
-  const env = { ...process.env, SITE_URL: 'https://example.com', CONTACT_EMAIL: 'contact@example.com' }, browser = !args.includes('--no-browser');
-  for (const s of ['typecheck', 'test:standalone', 'test:nir', 'test:unit', 'build', 'test:seo', ...(browser ? ['test:e2e'] : [])]) { console.log(`\n> ${s}`); if (spawnSync('npm', ['run', '-s', s], { stdio: 'inherit', env, shell: process.platform === 'win32' }).status) { problems.push(`npm run ${s} failed`); fail('Not recorded, because a check failed:'); } }
-  writeFileSync('sync.json', `${JSON.stringify({ note: 'Written by npm run sync. Do not edit.', ...state(), browserTests: browser ? process.env.BROWSER ?? 'all' : 'none' }, null, 2)}\n`); console.log('\nEverything is in step.');
+  const env = { ...process.env, VERCEL_PROJECT_PRODUCTION_URL: 'example.com' }, browser = !args.includes('--no-browser'), only = args.find(a => a.startsWith('--browser='))?.slice(10);
+  for (const s of ['typecheck', 'test:standalone', 'test:nir', 'test:unit', 'build', 'test:seo', ...(browser ? ['test:e2e'] : [])]) { console.log(`\n> ${s}`); if (spawnSync('npm', ['run', '-s', s, ...(only && s === 'test:e2e' ? ['--', `--project=${only}`] : [])], { stdio: 'inherit', env, shell: process.platform === 'win32' }).status) { problems.push(`npm run ${s} failed`); fail('Not recorded, because a check failed:'); } }
+  writeFileSync('sync.json', `${JSON.stringify({ note: 'Written by npm run sync. Do not edit.', ...state(), browserTests: browser ? only ?? 'all' : 'none' }, null, 2)}\n`); console.log('\nEverything is in step.');
 }

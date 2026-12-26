@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const port = 4199, url = `http://127.0.0.1:${port}/`, server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', `${port}`, '-H', '127.0.0.1'], { stdio: 'ignore' });
-const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+const browser = await chromium.launch();
 try {
   await new Promise(r => setTimeout(r, 2500));
   const page = await browser.newPage({ viewport: { width: 1180, height: 760 }, deviceScaleFactor: 1.4, colorScheme: 'light' }), shot = (name, o = {}) => page.screenshot({ path: `app/images/guide-${name}.jpg`, type: 'jpeg', quality: 82, ...o });
