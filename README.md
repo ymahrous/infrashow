@@ -16,7 +16,8 @@ photographs it with a modelled silicon camera. Everything runs in the browser an
 - **Compare** the original and infrared with a slider or side by side
 - **Fix areas** the app guessed wrongly by tapping or painting them
 - **Up to 60 photos at once,** saved one by one or together as a ZIP
-- **Expert settings** for wavelength, light, sensor, grain and glow, out of the way until you want them
+- **Simple or Expert:** Simple shows the looks. Expert shows every setting for light, filter, camera and picture with exact
+  numbers, a live spectrum, a brightness graph and calculated values
 - **History only if you agree,** kept in the browser and easy to clear
 - **Works on any screen,** from folded phones to 4K monitors, in light and dark themes
 - **Private by design:** photos never leave the device, and there are no accounts, cookies or advertising. Visits are counted
@@ -92,6 +93,8 @@ proves it. `npm install` turns on a check that stops a commit when this was skip
 | [SECURITY.md](SECURITY.md) | How to report a hole, the protections and the latest audit |
 | [CLAUDE.md](CLAUDE.md) | Entry point for Claude |
 
+**Add a setting:** add it to `Params`, give it a range in `lib/presets.ts` and a description in `lib/knobs.ts`, then place it in a tab of
+`components/ExpertControls.tsx`.
 **Add a look:** add an entry to `PRESETS` in `lib/presets.ts`.
 **Add a material:** add it to the end of `MATS` in `lib/nir/materials.ts`, then give it a spectrum in `fam`, `kmTail` or `curve`.
 

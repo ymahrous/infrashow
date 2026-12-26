@@ -54,7 +54,9 @@ Everything above runs in the visitor's browser, on the main thread, one photo at
 | `components/Simulator.tsx` | Welcome screen, then the workspace around the open photo |
 | `components/TrySample.tsx` | The before and after picture on the welcome screen |
 | `components/Stage.tsx` | The large photo: compare, side by side, infrared only and area editing |
-| `components/Controls.tsx` | Looks, simple adjustments and expert camera settings |
+| `components/Controls.tsx` | Simple: looks and a few plain adjustments |
+| `components/ExpertControls.tsx` | Expert: every setting in four tabs, as a slider and an exact number |
+| `components/Bench.tsx` | Expert: live spectrum, brightness graph and calculated values |
 | `components/MaterialPanel.tsx` | Material list and brush for Fix areas |
 | `components/SpectrumChart.tsx` | Reflectance chart, drawn as SVG |
 | `components/Explorer.tsx` | Live demo on Behind the scenes |
@@ -82,6 +84,8 @@ Everything above runs in the visitor's browser, on the main thread, one photo at
 | `lib/nir/index.ts` | What the rest of the app may import from the engine |
 | `lib/pipeline.ts` | Connects the engine to image data and caches lookup tables |
 | `lib/presets.ts` | The four looks, and safe reading of saved settings |
+| `lib/knobs.ts` | Name, range, unit and explanation of every number, shared by Simple and Expert |
+| `lib/measure.ts` | Brightness spread and calculated values for Expert |
 | `lib/image.ts` | Loading, scaling, thumbnails and downloads |
 | `lib/export.ts` | Full-size rendering and file names |
 | `lib/zip.ts` | ZIP writer |
@@ -100,6 +104,7 @@ The engine in `lib/nir` has no browser code, so it runs in Node for tests. Spect
 | Key | Content | When |
 | --- | --- | --- |
 | `nir-camera` | Look and camera settings | When the visitor changes one |
+| `nir-mode` | Simple or Expert | When the visitor switches |
 | `nir-export` | Saving options | When the visitor changes one |
 | `nir-history-choice` | Yes or no | When the visitor answers |
 | `nir-history` | Up to 60 small previews with settings | Only after a yes |

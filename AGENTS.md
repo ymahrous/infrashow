@@ -84,6 +84,7 @@ npm run build:vercel # what Vercel runs: quick checks, build, search checks
 - Text sizes are in `rem`, never `px`, and nothing is below `.875rem`.
 - `var(--font)` (Hanken Grotesk) is for everything, with weight 650 and slightly tight spacing for headings and the brand.
   `var(--maths)` (STIX Two Text) is for equations and citations.
+- Simple must stay simple: new camera settings go into Expert. Describe each once in `lib/knobs.ts`, with a plain explanation.
 - One main button per screen. Put rarely used settings in a closed section, with a line of plain help.
 - Every control has a label, keyboard access, visible focus and a target of about 44 px.
 
