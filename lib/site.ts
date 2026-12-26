@@ -4,6 +4,8 @@ import type { Metadata } from 'next';
 export const NAME = 'InfraShow', OWNER = 'InfraShow', PUBLISHED = '2026-12-23';
 /* `npm run sync` moves these dates forward when the matching text changes. */
 export const UPDATED = '2026-12-26', LEGAL_UPDATED = '2026-12-26';
+/** What people see, such as "December 2026". Structured data and the sitemap keep the full date. */
+export const monthYear = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 /** Where people can reach the owner. Privacy law requires it, so the site is not published without it. */
 export const CONTACT = (process.env.CONTACT_EMAIL ?? '').trim();
 export const SUMMARY = 'InfraShow is a web app that turns ordinary colour photos into simulated near-infrared photos. It estimates what each surface is made of, works out how that material reflects light just past visible red, and photographs it with a modelled camera. It runs entirely in the browser, so photos are never uploaded.';
