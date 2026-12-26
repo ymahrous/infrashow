@@ -11,6 +11,7 @@ test('Vercel runs the checked build', () => {
   const v = JSON.parse(read('vercel.json')) as Record<string, string>, scripts = (JSON.parse(read('package.json')) as { scripts: Record<string, string> }).scripts;
   assert.equal(v.framework, 'nextjs'); assert.equal(v.installCommand, 'npm ci'); assert.equal(v.buildCommand, 'npm run build:vercel'); assert.ok(scripts['build:vercel']); assert.match(read('scripts/build-vercel.mjs'), /\['test', 'build', 'test:seo'\]/);
 });
+test('the search check reads pages by address, because file names in the build folder differ on Vercel', () => { const s = read('scripts/check-seo.mjs'); assert.doesNotMatch(s, /['"`]\.next/); assert.match(s, /'start', '-p'/); });
 test('a live build stops when the site address is unknown', () => { const r = build({ VERCEL_ENV: 'production' }); assert.equal(r.code, 1); assert.match(r.text, /address is unknown/); });
 test('nothing has to be configured: only variables that the tools set themselves are read', () => {
   const files = [...['app', 'components', 'lib', 'scripts', 'tests'].flatMap(d => (readdirSync(d, { recursive: true }) as string[]).map(f => `${d}/${f}`)), 'next.config.ts', 'playwright.config.ts'].filter(f => /\.(tsx?|mjs)$/.test(f));
