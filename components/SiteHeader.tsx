@@ -16,7 +16,7 @@ export default function SiteHeader() {
     <header className="site" ref={box}>
       <a className="skip" href="#content">Skip to content</a>
       <div className="wrap bar">
-        <Link href="/" className="brand"><Mark />Infrashow</Link>
+        <Link href="/" className="brand"><Mark />InfraShow</Link>
         <button ref={button} type="button" className="burger" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}><i /><i /><i /></button>
         <nav id="menu" aria-label="Main" className={open ? 'open' : ''}>{PAGES.map(([h, t]) => <Link key={h} href={h} aria-current={path === h ? 'page' : undefined} onClick={() => setOpen(false)}>{t}</Link>)}</nav>
       </div>

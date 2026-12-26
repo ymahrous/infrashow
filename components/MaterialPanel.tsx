@@ -7,7 +7,7 @@ interface Props {
 export default function MaterialPanel(p: Props) {
   return (
     <div className="paint">
-      <p>Pick a material, then tap an area to relabel it or drag to paint. Changes apply to this photo only.</p>
+      <p>The app guesses what each area is made of. If one looks wrong, choose what it really is, then tap the area or paint over it.</p>
       <div className="chips">
         {MATS.map((m, i) => (
           <button key={m.id} type="button" aria-pressed={i === p.material} onClick={() => p.onMaterial(i)}>
@@ -16,10 +16,10 @@ export default function MaterialPanel(p: Props) {
         ))}
       </div>
       <div className="row">
-        <label htmlFor="brush">Brush</label>
+        <label htmlFor="brush">Brush size</label>
         <input id="brush" type="range" min={2} max={40} value={p.brush} onChange={e => p.onBrush(+e.target.value)} />
         <button type="button" disabled={!p.canUndo} onClick={p.onUndo}>Undo</button>
-        <button type="button" onClick={p.onReset}>Reset to automatic</button>
+        <button type="button" onClick={p.onReset}>Undo all</button>
       </div>
     </div>
   );

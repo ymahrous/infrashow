@@ -29,12 +29,12 @@ export default function SpectrumChart({ params, colours }: { params: Params; col
       <defs><linearGradient id="visible">{STOPS.map(([o, c]) => <stop key={o} offset={o} stopColor={c} />)}</linearGradient></defs>
       {[0, .25, .5, .75, 1].map(v => <g key={v}><line x1={LEFT} x2={W - right} y1={Y(v)} y2={Y(v)} stroke="var(--line)" />
         {(v * 2) % 1 === 0 && <text className="ax" x={LEFT - 6 * k} y={Y(v) + 5 * k} textAnchor="end">{v === 1 ? '100' : `${v * 100}%`}</text>}</g>)}
-      <path d={`${path(response)}L${X(1000)} ${Y(0)}L${X(400)} ${Y(0)}Z`} fill="var(--red)" opacity={.22} />
+      <path d={`${path(response)}L${X(1000)} ${Y(0)}L${X(400)} ${Y(0)}Z`} fill="var(--accent)" opacity={.22} />
       <rect x={X(400)} y={H - BOTTOM + 3 * k} width={X(700) - X(400)} height={7 * k} fill="url(#visible)" />
       {(tight ? [400, 700, 1000] : [400, 550, 700, 850, 1000]).map(l => <text key={l} className="ax" x={X(l)} y={H - BOTTOM + 27 * k} textAnchor="middle">{l}</text>)}
       {tight ? <text className="ax" x={X(700)} y={H - 4 * k} textAnchor="middle">wavelength, nm</text>
         : <><text className="ax" x={X(550)} y={H - 4 * k} textAnchor="middle">visible</text><text className="ax" x={X(850)} y={H - 4 * k} textAnchor="middle">near-infrared, nm</text></>}
-      {lines.map(o => <g key={o.m} fill="none"><path d={path(o.c)} stroke="var(--field)" strokeWidth={6} />
+      {lines.map(o => <g key={o.m} fill="none"><path d={path(o.c)} stroke="var(--bg)" strokeWidth={6} />
         <path d={path(o.c)} stroke={o.m === IX.carbon ? 'var(--ink)' : MATS[o.m].col} strokeWidth={3} /></g>)}
       {labels.map(o => <g key={o.m}><rect x={W - right + 6 * k} y={o.y - 5 * k} width={10 * k} height={10 * k} rx={2} fill={MATS[o.m].col} />
         <text x={W - right + 21 * k} y={o.y + 5 * k}>{small ? MATS[o.m].name.split(/ and |,/)[0] : MATS[o.m].name}</text></g>)}

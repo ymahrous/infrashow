@@ -6,7 +6,7 @@ import type { Analysis, Matte, Params } from '@/lib/nir';
 import type { Pixels } from '@/lib/image';
 import { materialAt, renderNir } from '@/lib/pipeline';
 
-export type View = 'cmp' | 'side' | 'nir' | 'mat';
+export type View = 'cmp' | 'pairs' | 'nir' | 'mat';
 interface Props {
   photo: Pixels; analysis: Analysis; matte: Matte; params: Params; view: View; material: number; brush: number;
   /** called before the labels change, so they can be undone */
@@ -59,12 +59,12 @@ export default function Stage(p: Props) {
   const cancel = () => { const d = down.current; down.current = null; if (d?.moved) p.onEdited(); };
   const key = (e: KeyboardEvent) => { const d = e.key === 'ArrowLeft' ? -2 : e.key === 'ArrowRight' ? 2 : 0; if (d && view === 'cmp') { slide(split + d); e.preventDefault(); } };
 
-  const role = view === 'cmp' ? { role: 'slider', tabIndex: 0, 'aria-label': 'Compare original and near-infrared', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(split) } : { role: 'group', 'aria-label': view === 'mat' ? 'Material map' : view === 'side' ? 'Input and output side by side' : 'Near-infrared photo' };
+  const role = view === 'cmp' ? { role: 'slider', tabIndex: 0, 'aria-label': 'Compare original and near-infrared', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(split) } : { role: 'group', 'aria-label': view === 'mat' ? 'Material map' : view === 'pairs' ? 'Original and infrared side by side' : 'Near-infrared photo' };
   return (
-    <div className="fit" style={{ '--ar': photo.w / photo.h } as CSSProperties} data-view={view}>
+    <div className="fit" style={{ '--ar': photo.w / photo.h } as CSSProperties} data-view={view === 'pairs' ? 'side' : undefined}>
       <div className={`stage ${view}`} style={{ '--x': `${split}%`, } as CSSProperties} {...role}
         onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={cancel} onKeyDown={key}>
-        <canvas ref={out} /><canvas ref={src} className="src" /><canvas ref={map} className="map" /><div className="handle" /><span className="tag in">Input</span><span className="tag out">Output</span>
+        <canvas ref={out} /><canvas ref={src} className="src" /><canvas ref={map} className="map" /><div className="handle" /><span className="tag in">Original</span><span className="tag out">Infrared</span>
       </div>
     </div>
   );
