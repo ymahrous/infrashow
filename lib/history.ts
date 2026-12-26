@@ -16,7 +16,8 @@ const EMPTY: Snap = { entries: [], usage: { since: 0, converted: 0, saved: 0, zi
 let snap: Snap | null = null; const listeners = new Set<() => void>();
 const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const parse = <T,>(k: string, fallback: T): T => { try { return JSON.parse(get(k) ?? 'null') ?? fallback; } catch { return fallback; } };
-const isEntry = (e: Entry) => !!e && typeof e.id === 'string' && typeof e.name === 'string' && typeof e.at === 'number' && !!e.params && [e.before, e.after].every(s => typeof s === 'string' && s.startsWith('data:image/'));
+const PICTURE = /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]*$/;
+const isEntry = (e: Entry) => !!e && typeof e.id === 'string' && typeof e.name === 'string' && typeof e.at === 'number' && !!e.params && [e.before, e.after].every(s => typeof s === 'string' && PICTURE.test(s)) && [e.w, e.h, e.saved].every(Number.isFinite);
 
 function load(): Snap {
   const raw = parse<Entry[]>(HISTORY, []), u = parse<Partial<Usage>>(USAGE, {}), num = (v: unknown) => typeof v === 'number' && Number.isFinite(v) ? v : 0;

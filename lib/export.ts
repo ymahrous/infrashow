@@ -21,4 +21,4 @@ export async function exportPhoto(img: HTMLImageElement, matte: Matte, p: Params
   return { blob: await encode(out, o.format), w: out.width, h: out.height };
 }
 export const exportName = (name: string, p: Params, o: ExportOptions) =>
-  `${name.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'photo'} NIR ${p.nm}nm${o.content === 'pair' ? ' comparison' : ''}.${o.format === 'png' ? 'png' : 'jpg'}`;
+  `${name.replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 100) || 'photo'} NIR ${p.nm}nm${o.content === 'pair' ? ' comparison' : ''}.${o.format === 'png' ? 'png' : 'jpg'}`;

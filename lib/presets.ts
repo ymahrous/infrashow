@@ -12,13 +12,16 @@ export const PRESETS: Preset[] = [
 export const DEFAULTS = base;
 export const samePreset = (a: Params, b: Params) => (Object.keys(b) as (keyof Params)[]).every(k => a[k] === b[k]);
 
-/** Settings read back from the browser: keep only values of the right kind. */
+/** What each number may be. A value from outside would be moved to the nearest end. */
+export const RANGE: Record<string, [number, number]> = { nm: [700, 1000], width: [10, 100], ev: [-2, 2], lightLevel: [-5, 2], contrast: [0, 1], soft: [0, 3], glow: [0, 1], vignette: [0, 1], read: [0, 20], grain: [0, 2], falloff: [0, 2] };
+
+/** Settings read back from the browser: keep only values of the right kind and size. */
 export function restore(raw: string | null): Params {
   try {
     const s = JSON.parse(raw ?? 'null'), out: Record<string, unknown> = { ...base };
     if (!s || typeof s !== 'object') return base;
     const allowed: Record<string, string[]> = { light: ['sun', 'tungsten', 'led850', 'led940'], sensor: ['standard', 'enhanced'], filter: ['long', 'band'], output: ['mono', 'cir'] };
-    for (const k of Object.keys(base)) if (allowed[k] ? allowed[k].includes(s[k]) : Number.isFinite(s[k])) out[k] = s[k];
+    for (const k of Object.keys(base)) if (allowed[k] ? allowed[k].includes(s[k]) : Number.isFinite(s[k])) out[k] = allowed[k] ? s[k] : Math.min(RANGE[k][1], Math.max(RANGE[k][0], s[k]));
     return out as unknown as Params;
   } catch { return base; }
 }

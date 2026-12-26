@@ -11,10 +11,12 @@ export function readPixels(img: HTMLImageElement, max: number): Pixels {
   return { px: c.getImageData(0, 0, w, h).data, w, h, canvas };
 }
 
+/** A small file can claim to be a gigantic picture and freeze the browser, so there is an upper limit. The largest phone photos have 200 million pixels. */
+const MAX_PIXELS = 250e6;
 export function loadImage(file: File): Promise<HTMLImageElement> {
   return new Promise((ok, no) => {
     const url = URL.createObjectURL(file), img = new Image();
-    img.onload = () => { URL.revokeObjectURL(url); ok(img); };
+    img.onload = () => { URL.revokeObjectURL(url); const area = img.naturalWidth * img.naturalHeight; if (area > 0 && area <= MAX_PIXELS) ok(img); else no(new Error('size')); };
     img.onerror = () => { URL.revokeObjectURL(url); no(new Error('unreadable')); };
     img.src = url;
   });
