@@ -1,12 +1,21 @@
-/* Reads the pages that `npm run build` made the way a crawler without JavaScript would, and fails on SEO mistakes. */
+/* Starts the site that `npm run build` made, reads every page the way a crawler without JavaScript would, and fails on SEO mistakes.
+   It asks for pages by address, because the files inside the build folder have other names on Vercel than elsewhere. */
+import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 
-const dir = '.next/server/app', host = process.env.VERCEL_PROJECT_PRODUCTION_URL, origin = host ? `https://${host}` : '', bad = [], note = (f, m) => bad.push(`${f}: ${m}`);
+const host = process.env.VERCEL_PROJECT_PRODUCTION_URL, origin = host ? `https://${host}` : '', bad = [], note = (f, m) => bad.push(`${f}: ${m}`);
 const text = s => s.replace(/<!--.*?-->/gs, '').replace(/<[^>]+>/g, ' ').replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 const attr = (tag, a) => { const m = new RegExp(`\\s${a}="([^"]*)"`, 'i').exec(tag); return m && text(m[1]); };
-const files = readdirSync(dir).filter(f => f.endsWith('.html') && !f.startsWith('_')), html = Object.fromEntries(files.map(f => [f, readFileSync(`${dir}/${f}`, 'utf8')])), seen = { title: {}, description: {} }, indexed = [];
+const routes = readdirSync('app', { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => /(^|\/)page\.tsx$/.test(f)).map(f => f.replace(/\/?page\.tsx$/, '')).sort(), extras = ['llms.txt', 'manifest.webmanifest', 'robots.txt', 'sitemap.xml'];
+const site = 'http://127.0.0.1:4198/', server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', '4198', '-H', '127.0.0.1'], { stdio: ['ignore', 'ignore', 'inherit'] }), got = {};
+try {
+  for (let i = 0; ; i++) { if (server.exitCode !== null) throw new Error('The built site did not start. Run npm run build first.'); if (await fetch(site).then(r => r.ok, () => false)) break; if (i > 120) throw new Error('The built site did not answer.'); await new Promise(r => setTimeout(r, 250)); }
+  for (const r of [...routes, ...extras]) { const res = await fetch(site + r); if (res.ok) got[r] = await res.text(); else note(r || 'index', `answers with ${res.status}`); }
+} catch (e) { console.error(e.message); process.exitCode = 1; } finally { server.kill(); }
+if (process.exitCode) process.exit();
+const html = Object.fromEntries(routes.filter(r => r in got).map(r => [`${r || 'index'}.html`, got[r]])), files = Object.keys(html), seen = { title: {}, description: {} }, indexed = [];
 const MONTH = /^Last updated (January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b/;
-const made = f => existsSync(`${dir}/${f}.body`) ? readFileSync(`${dir}/${f}.body`, 'utf8') : (note(f, 'missing'), '');
+const made = f => got[f] ?? '';
 const ids = Object.fromEntries(files.map(f => [f, new Set([...html[f].matchAll(/\sid="([^"]+)"/g)].map(m => m[1]))]));
 
 for (const f of files) { const h = html[f], tags = [...h.matchAll(/<(?:meta|link)\b[^>]*>/g)].map(m => m[0]), meta = n => { const t = tags.find(x => attr(x, 'name') === n || attr(x, 'property') === n); return t && attr(t, 'content'); };
@@ -28,7 +37,7 @@ for (const f of files) { const h = html[f], tags = [...h.matchAll(/<(?:meta|link
   if (origin) { const path = f === 'index.html' ? '/' : `/${f.slice(0, -5)}`, link = tags.find(x => attr(x, 'rel') === 'canonical'), canonical = link && attr(link, 'href'); if (canonical?.replace(/\/$/, '') !== (origin + path).replace(/\/$/, '')) note(f, `canonical is ${canonical}`); if (meta('og:image') !== `${origin}/og.png`) note(f, `preview image is ${meta('og:image')}`);
     if (!made('sitemap.xml').includes(`<loc>${origin}${path}</loc>`)) note(f, 'missing from the sitemap'); } }
 const issues = /ISSUES = '([^']+)'/.exec(readFileSync('lib/sources.ts', 'utf8'))[1]; for (const f of ['about.html', 'faq.html', 'privacy.html', 'terms.html']) if (!html[f]?.includes(`href="${issues}"`)) note(f, 'no link to GitHub issues'); if (!made('llms.txt').includes(issues)) note('llms.txt', 'no link to GitHub issues');
-made('manifest.webmanifest'); if (!MONTH.test(/Last updated.*/.exec(made('llms.txt'))?.[0] ?? '')) note('llms.txt', 'does not show the month and year of the last update'); if (!existsSync('public/og.png')) note('og.png', 'missing');
+if (!MONTH.test(/Last updated.*/.exec(made('llms.txt'))?.[0] ?? '')) note('llms.txt', 'does not show the month and year of the last update'); if (!existsSync('public/og.png')) note('og.png', 'missing');
 if (indexed.includes('history.html')) note('history.html', 'should be noindex'); if (/Disallow: \/\s*$/m.test(made('robots.txt'))) note('robots.txt', 'blocks the whole site');
 if (origin && (made('sitemap.xml').match(/<loc>/g) ?? []).length !== indexed.length) note('sitemap.xml', 'lists the wrong pages');
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
