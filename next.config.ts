@@ -9,7 +9,7 @@ const config: NextConfig = {
   async headers() {
     return process.env.NODE_ENV === 'production' ? [{ source: '/:path*', headers: [
       { key: 'Content-Security-Policy', value: `${CSP}; frame-ancestors 'self'` },
-      { key: 'Referrer-Policy', value: 'no-referrer' },
+      { key: 'Referrer-Policy', value: 'same-origin' },
       { key: 'X-Content-Type-Options', value: 'nosniff' }
     ] }] : [];
   }
