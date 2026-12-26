@@ -17,7 +17,7 @@ test('answers name real looks and stay short enough to quote', () => {
   for (const { q, a } of ALL) { const n = a.split(/\s+/).length; assert.ok(n >= 12 && n <= 75, `${q} ${n} words`); assert.match(q, /\?/); } assert.equal(new Set(ALL.map(x => x.q)).size, ALL.length);
 });
 test('the privacy policy covers what privacy laws ask for', () => {
-  for (const part of ['Who is responsible', 'What stays on your device', 'What the web host receives', 'IP address', 'legitimate interest', 'United States', 'how long', 'If you open an issue', 'Your rights', 'withdraw consent', 'data protection authority', 'Children', 'Changes']) assert.ok(privacy.includes(part), part);
+  for (const part of ['Who is responsible', 'What stays on your device', 'What the web host receives', 'How visits are measured', 'Vercel Web Analytics', 'Vercel Speed Insights', 'content blocker', 'IP address', 'legitimate interest', 'United States', 'how long', 'If you open an issue', 'Your rights', 'withdraw consent', 'data protection authority', 'Children', 'Changes']) assert.ok(privacy.includes(part), part);
 });
 test('the privacy policy lists everything the app stores', () => {
   const keys = new Set([...['lib/history.ts', 'components/Workspace.tsx'].map(read).join('\n').matchAll(/'(nir-[\w-]+)'/g)].map(m => m[1])); keys.delete('nir-');
@@ -29,4 +29,8 @@ test('the terms protect both sides', () => {
 test('page titles and descriptions fit search results', () => { for (const p of INDEXED) { const t = `${p.title} | InfraShow`.length; assert.ok(t >= 30 && t <= 65, `${p.path} title ${t}`); assert.ok(p.description.length >= 110 && p.description.length <= 160, `${p.path} description ${p.description.length}`); } });
 test('people see the month and year of an update, machines the full date', () => {
   assert.equal(monthYear('2026-12-26'), 'December 2026'); assert.equal(monthYear('2027-01-01'), 'January 2027'); assert.equal(monthYear('2027-01-31'), 'January 2027'); for (const d of [UPDATED, LEGAL_UPDATED]) assert.match(d, /^\d{4}-\d\d-\d\d$/);
+});
+test('no page promises less measuring than there is, and visitors are never identified', () => {
+  const layout = read('app/layout.tsx'); assert.ok(layout.includes('<Analytics />') && layout.includes('<SpeedInsights />')); for (const f of ['app/about/page.tsx', 'app/behind-the-scenes/page.tsx', 'app/privacy/page.tsx', 'lib/site.ts', 'lib/faq.ts', 'README.md']) assert.doesNotMatch(read(f), /\b(no|or)\b[^.]{0,40}\btrackers\b/i, f);
+  assert.doesNotMatch(layout + app, /@vercel\/analytics'|identify\(|enableCookie|track\(/);
 });

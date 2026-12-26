@@ -9,6 +9,7 @@ const PATHS = [...INDEXED.map(p => `.${p.path}`), './history']; // new pages are
 /* Every test also fails on a page error, a console error or a request to another host. */
 const test = base.extend<{ clean: void }>({ clean: [async ({ page, baseURL }, use) => {
   const seen: string[] = [], host = new URL(baseURL!).host;
+  await page.route('**/_vercel/**', r => r.fulfill({ contentType: 'text/javascript', body: '' })); // only Vercel serves these scripts
   page.on('pageerror', e => seen.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !m.text().includes('127.0.0.2')) seen.push(m.text()); }); page.on('request', r => { if (r.url().startsWith('http') && new URL(r.url()).host !== host && !r.url().includes('127.0.0.2')) seen.push(`request to ${r.url()}`); });
   await use(); expect(seen).toEqual([]);
 }, { auto: true }] });
@@ -94,6 +95,12 @@ test('the bundled fonts load and are used', async ({ page }) => {
   await page.goto('./behind-the-scenes'); await page.evaluate(() => document.fonts.ready.then(() => 0)); const loaded = await page.evaluate(() => [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replace(/["']/g, '')));
   for (const f of ['text', 'maths', 'greek']) expect(loaded).toContain(f);
   expect(await page.locator('h1').evaluate(e => getComputedStyle(e).fontFamily)).toMatch(/^"?text/); expect(await page.locator('.lead').evaluate(e => getComputedStyle(e).fontFamily)).toMatch(/^"?text/);
+});
+test('visits and loading times are measured from the own address, and nothing is stored', async ({ page }) => {
+  const asked: string[] = []; page.on('request', r => { if (r.url().includes('/_vercel/')) asked.push(new URL(r.url()).pathname); });
+  const res = await page.goto('./privacy'); test.skip(await page.locator('link[rel=canonical]').count() === 0, 'only built in when the site address is known'); expect(res!.headers()['referrer-policy']).toBe('same-origin');
+  await expect.poll(() => [...asked].sort()).toEqual(['/_vercel/insights/script.js', '/_vercel/speed-insights/script.js']);
+  await expect(page.getByRole('heading', { name: 'How visits are measured' })).toBeVisible(); expect(await kept(page)).toEqual({ local: [], session: [], cookies: '' });
 });
 test('the security policy blocks other hosts', async ({ page }) => {
   await page.goto('./'); const blocked = page.evaluate(() => new Promise(ok => { addEventListener('securitypolicyviolation', e => ok(e.effectiveDirective), { once: true }); const i = new Image(); i.src = 'http://127.0.0.2:9/x.png'; setTimeout(() => ok('nothing blocked'), 3000); }));
