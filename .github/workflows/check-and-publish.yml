@@ -1,10 +1,14 @@
 name: Check and publish
 
 on:
-  push:
-    branches: [main]
   pull_request:
+  # start by hand from the Actions tab; tick the box to publish once every check has passed
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to GitHub Pages after the checks pass
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -26,11 +30,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Docs, tests, SEO and code are in step
+        run: npm run check:sync -- ${{ github.event_name == 'pull_request' && '--base "origin/$GITHUB_BASE_REF"' || '' }}
       - run: npm run typecheck
       - name: No outside services, keys or workers
         run: npm run test:standalone
@@ -90,11 +97,13 @@ jobs:
         env:
           SITE_BASE_PATH: ${{ steps.base.outputs.path }}
           SITE_URL: ${{ steps.base.outputs.url }}
+          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
       - name: Titles, links, structured data and sitemap
         run: npm run test:seo
         env:
           SITE_BASE_PATH: ${{ steps.base.outputs.path }}
           SITE_URL: ${{ steps.base.outputs.url }}
+          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site
@@ -162,11 +171,11 @@ jobs:
         run: |
           if [ "$FAILED" != "false" ]; then echo "::error::A check did not pass, so nothing is published."; exit 1; fi
 
-  # Off until the repository variable PUBLISH_PAGES is set to true
+  # Runs only when someone starts the workflow on main and ticks the publish box
   publish:
     name: Publish to GitHub Pages
     needs: passed
-    if: needs.passed.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.PUBLISH_PAGES == 'true'
+    if: needs.passed.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -181,6 +190,9 @@ jobs:
         with:
           name: site
           path: out
+      - name: The privacy policy must name a contact
+        run: |
+          if ! grep -q 'href="mailto:' out/privacy.html; then echo "::error::Add the repository variable CONTACT_EMAIL. Privacy law requires a contact address."; exit 1; fi
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: out
@@ -191,4 +203,4 @@ jobs:
           URL: ${{ steps.deploy.outputs.page_url }}
         run: |
           curl --fail --silent --show-error --location --retry 8 --retry-delay 10 --retry-all-errors "$URL" -o page.html
-          grep -q "Infrashow" page.html
+          grep -q "InfraShow" page.html
