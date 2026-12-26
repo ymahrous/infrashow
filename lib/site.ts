@@ -8,10 +8,9 @@ export const UPDATED = '2026-12-26', LEGAL_UPDATED = '2026-12-26';
 export const CONTACT = (process.env.CONTACT_EMAIL ?? '').trim();
 export const SUMMARY = 'InfraShow is a web app that turns ordinary colour photos into simulated near-infrared photos. It estimates what each surface is made of, works out how that material reflects light just past visible red, and photographs it with a modelled camera. It runs entirely in the browser, so photos are never uploaded.';
 
-/** Public address from SITE_URL, a site address without a folder. Empty when unknown, and then no absolute links are written. */
-const origin = (process.env.SITE_URL ?? '').replace(/\/+$/, ''), base = (process.env.SITE_BASE_PATH ?? '').replace(/\/+$/, '');
-export const BASE = base;
-export const absolute = (path: string) => origin ? `${origin}${base}${path === '/' ? '/' : path}` : undefined;
+/** Public address from SITE_URL. Empty when unknown, and then no absolute links are written. */
+const origin = (process.env.SITE_URL ?? '').replace(/\/+$/, '');
+export const absolute = (path: string) => origin ? `${origin}${path}` : undefined;
 
 export interface PageInfo { path: string; label: string; title: string; description: string; priority: number }
 export const HOME: PageInfo = { path: '/', label: 'Simulator', title: 'Turn photos into near-infrared images online', description: 'Turn any colour photo into a near-infrared look in your browser. No camera, account or experience needed, and your photos are never uploaded.', priority: 1 };

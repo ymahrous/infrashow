@@ -1,7 +1,7 @@
 /* Keeps code, docs, SEO and tests in step.
    npm run sync           after any change: moves the page dates, runs every check and test, then records the result in sync.json
    npm run sync -- --no-browser   the same without the browser tests
-   npm run check:sync     quick check, run before each commit and by GitHub Actions
+   npm run check:sync     quick check, run before each commit, by GitHub Actions and by Vercel
    npm run check:sync -- --base origin/main   also requires a change to the app to come with changed tests and docs */
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -9,7 +9,7 @@ import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from '
 import { join } from 'node:path';
 
 const args = process.argv.slice(2), problems = [], read = f => readFileSync(f, 'utf8');
-const DOCS = ['README.md', 'AGENTS.md', 'CLAUDE.md', 'ARCHITECTURE.md', 'CONSTITUTION.md'], ROOTS = ['.githooks', '.github', 'app', 'components', 'lib', 'public', 'scripts', 'tests', 'types'], CONFIG = ['next.config.ts', 'package.json', 'package-lock.json', 'playwright.config.ts', 'tsconfig.json', 'tsconfig.test.json'];
+const DOCS = ['README.md', 'AGENTS.md', 'CLAUDE.md', 'ARCHITECTURE.md', 'CONSTITUTION.md'], ROOTS = ['.githooks', '.github', 'app', 'components', 'lib', 'public', 'scripts', 'tests', 'types'], CONFIG = ['next.config.ts', 'package.json', 'package-lock.json', 'playwright.config.ts', 'tsconfig.json', 'tsconfig.test.json', 'vercel.json'];
 const walk = d => readdirSync(d).sort().flatMap(n => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p.replaceAll('\\', '/')]; });
 const files = [...ROOTS.filter(d => existsSync(d)).flatMap(walk), ...CONFIG].filter(f => !f.endsWith('.DS_Store'));
 const digest = (list, clean = s => s) => { const h = createHash('sha256'); for (const f of list) { h.update(f); h.update(/\.(tsx?|mjs|css|json|yml|md|txt|svg|py)$/.test(f) ? clean(read(f).replaceAll('\r\n', '\n')) : readFileSync(f)); } return h.digest('hex').slice(0, 24); };
@@ -44,7 +44,7 @@ if (args.includes('--check')) {
   if (problems.length) fail('Fix these first:');
   const d = new Date(), today = `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, '0')}-${`${d.getDate()}`.padStart(2, '0')}`, now = state(), move = (name, on) => { if (on) writeFileSync('lib/site.ts', read('lib/site.ts').replace(new RegExp(`(\\b${name} = ')[\\d-]+`), (_, a) => a + today)); };
   move('(?<!LEGAL_)UPDATED', saved.content !== now.content); move('LEGAL_UPDATED', saved.legal !== now.legal);
-  const env = { ...process.env, SITE_URL: 'https://example.com', SITE_BASE_PATH: '/infrashow', CONTACT_EMAIL: 'contact@example.com' }, browser = !args.includes('--no-browser');
-  for (const s of ['typecheck', 'test:standalone', 'test:nir', 'test:unit', 'build:site', 'test:seo', ...(browser ? ['test:e2e'] : [])]) { console.log(`\n> ${s}`); if (spawnSync('npm', ['run', '-s', s], { stdio: 'inherit', env, shell: process.platform === 'win32' }).status) { problems.push(`npm run ${s} failed`); fail('Not recorded, because a check failed:'); } }
+  const env = { ...process.env, SITE_URL: 'https://example.com', CONTACT_EMAIL: 'contact@example.com' }, browser = !args.includes('--no-browser');
+  for (const s of ['typecheck', 'test:standalone', 'test:nir', 'test:unit', 'build', 'test:seo', ...(browser ? ['test:e2e'] : [])]) { console.log(`\n> ${s}`); if (spawnSync('npm', ['run', '-s', s], { stdio: 'inherit', env, shell: process.platform === 'win32' }).status) { problems.push(`npm run ${s} failed`); fail('Not recorded, because a check failed:'); } }
   writeFileSync('sync.json', `${JSON.stringify({ note: 'Written by npm run sync. Do not edit.', ...state(), browserTests: browser ? process.env.BROWSER ?? 'all' : 'none' }, null, 2)}\n`); console.log('\nEverything is in step.');
 }
