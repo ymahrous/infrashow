@@ -37,8 +37,10 @@ jobs:
       - run: npm run typecheck
       - name: No outside services, keys or workers
         run: npm run test:standalone
-      - name: Known vulnerabilities in what ships
-        run: npm audit --omit=dev --audit-level=high
+      - name: No secrets, now or in any commit
+        run: npm run test:security -- --history
+      - name: No known vulnerabilities, and every package signed by the registry
+        run: npm audit --audit-level=moderate && npm audit signatures
       - name: NIR model against reference data
         run: npm run test:nir
       - name: Show measured differences on the run page
