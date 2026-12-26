@@ -7,7 +7,8 @@ import { photo } from './photo';
 const PATHS = [...INDEXED.map(p => `.${p.path}`), './history']; // new pages are tested without editing this file
 
 /* Every test also fails on a page error, a console error or a request to another host. */
-const test = base.extend<{ clean: void }>({ clean: [async ({ page, baseURL }, use) => {
+const test = base.extend<{ clean: void; fresh: boolean }>({ fresh: [false, { option: true }], clean: [async ({ page, baseURL, fresh }, use) => {
+  if (!fresh) await page.addInitScript(() => { if (!localStorage.getItem('nir-measure')) localStorage.setItem('nir-measure', 'no'); }); // the consent banner has its own tests
   const seen: string[] = [], host = new URL(baseURL!).host;
   await page.route('**/_vercel/**', r => r.fulfill({ contentType: 'text/javascript', body: '' })); // only Vercel serves these scripts
   page.on('pageerror', e => seen.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !m.text().includes('127.0.0.2')) seen.push(m.text()); }); page.on('request', r => { if (r.url().startsWith('http') && new URL(r.url()).host !== host && !r.url().includes('127.0.0.2')) seen.push(`request to ${r.url()}`); });
@@ -51,7 +52,7 @@ test('the sample works without a photo of your own', async ({ page }) => {
 test('a broken file on the welcome screen gets a clear message', async ({ page }) => {
   await page.goto('./'); await page.locator('#file').setInputFiles([{ name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from('no') }]); await expect(page.locator('.say')).toContainText('could not be read'); await expect(page.getByRole('button', { name: 'Try the sample' })).toBeVisible();
 });
-const kept = (p: Page) => p.evaluate(() => ({ local: Object.keys(localStorage).sort(), session: Object.keys(sessionStorage), cookies: document.cookie }));
+const kept = (p: Page) => p.evaluate(() => ({ local: Object.keys(localStorage).filter(k => k !== 'nir-measure').sort(), session: Object.keys(sessionStorage), cookies: document.cookie }));
 test('nothing is stored until the visitor agrees or changes a setting', async ({ page }) => {
   await open(page, [photo('private.png')]); await page.waitForTimeout(1200); expect(await kept(page)).toEqual({ local: [], session: [], cookies: '' });
   const y = async (l: ReturnType<Page['locator']>) => (await l.boundingBox())!.y; await page.setViewportSize({ width: 390, height: 844 }); expect(await y(page.locator('.ask'))).toBeGreaterThan(await y(page.getByRole('button', { name: /Night camera/ }))); await page.setViewportSize({ width: 1280, height: 720 }); // on phones the looks come before the question
@@ -96,11 +97,43 @@ test('the bundled fonts load and are used', async ({ page }) => {
   for (const f of ['text', 'maths', 'greek']) expect(loaded).toContain(f);
   expect(await page.locator('h1').evaluate(e => getComputedStyle(e).fontFamily)).toMatch(/^"?text/); expect(await page.locator('.lead').evaluate(e => getComputedStyle(e).fontFamily)).toMatch(/^"?text/);
 });
-test('visits and loading times are measured from the own address, and nothing is stored', async ({ page }) => {
-  const asked: string[] = []; page.on('request', r => { if (r.url().includes('/_vercel/')) asked.push(new URL(r.url()).pathname); });
-  const res = await page.goto('./privacy'); test.skip(await page.locator('link[rel=canonical]').count() === 0, 'only built in when the site address is known'); expect(res!.headers()['referrer-policy']).toBe('same-origin');
-  await expect.poll(() => [...asked].sort()).toEqual(['/_vercel/insights/script.js', '/_vercel/speed-insights/script.js']);
-  await expect(page.getByRole('heading', { name: 'How visits are measured' })).toBeVisible(); expect(await kept(page)).toEqual({ local: [], session: [], cookies: '' });
+test.describe('consent', () => {
+  test.use({ fresh: true });
+  const banner = (p: Page) => p.getByRole('region', { name: 'Privacy choices' }), asked = (p: Page) => { const l: string[] = []; p.on('request', r => { if (r.url().includes('/_vercel/')) l.push(new URL(r.url()).pathname); }); return l; };
+  const start = async (p: Page, path = './') => { await p.goto(path); test.skip(await p.locator('link[rel=canonical]').count() === 0, 'only built in when the site address is known'); await expect(banner(p)).toBeVisible(); };
+  const stored = (p: Page) => p.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage }, cookies: document.cookie }));
+  test('nothing is measured or stored before an answer, or after a no', async ({ page }) => {
+    const l = asked(page); await start(page); await page.waitForTimeout(800); expect(l).toEqual([]); expect(await stored(page)).toEqual({ local: {}, session: {}, cookies: '' });
+    await page.getByRole('button', { name: 'Decline' }).click(); await expect(banner(page)).toHaveCount(0); await page.reload(); await page.waitForTimeout(800); await expect(banner(page)).toHaveCount(0); expect(l).toEqual([]); expect(await stored(page)).toEqual({ local: { 'nir-measure': 'no' }, session: {}, cookies: '' });
+  });
+  test('a yes loads both scripts from the own address, and can be taken back', async ({ page }) => {
+    const l = asked(page); await start(page); await page.getByRole('button', { name: 'Accept' }).click(); await expect.poll(() => [...l].sort()).toEqual(['/_vercel/insights/script.js', '/_vercel/speed-insights/script.js']);
+    const filter = () => page.evaluate(() => { const w = window as unknown as Record<string, [string, (e: object) => object | null][]>; return [w.vaq, w.siq].map(q => [...q].find(c => c[0] === 'beforeSend')![1]({ url: 'x' }) !== null); });
+    expect(await filter()).toEqual([true, true]); await page.locator('footer').getByRole('button', { name: 'Privacy choices' }).click(); await expect(banner(page)).toBeFocused(); await page.getByRole('button', { name: 'Decline' }).click();
+    await expect(page.locator('#privacy-choices')).toBeFocused(); expect(await filter()).toEqual([false, false]); l.length = 0; await page.reload(); await page.waitForTimeout(800); expect(l).toEqual([]);
+  });
+  test('a browser that sends Global Privacy Control counts as a no', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'globalPrivacyControl', { value: true })); const l = asked(page); await page.goto('./'); await page.waitForTimeout(800); await expect(banner(page)).toHaveCount(0); expect(l).toEqual([]);
+  });
+  test('the banner fits every screen and gives both answers the same weight', async ({ page }) => {
+    await start(page); for (const zoom of [100, 200]) for (const [width, height] of [[240, 480], [390, 844], [1366, 768], [2560, 1300]]) { await page.setViewportSize({ width, height }); await page.evaluate(z => { document.documentElement.style.fontSize = `${z}%`; }, zoom);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0); const [a, b] = await page.locator('.consent button').evaluateAll(l => l.map(e => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), s.color, s.backgroundColor, s.fontWeight].join(); })); expect(a).toBe(b); }
+    await page.evaluate(() => { document.documentElement.style.fontSize = ''; }); await page.setViewportSize({ width: 390, height: 844 }); await page.evaluate(() => scrollTo(0, 1e6)); await page.waitForTimeout(200);
+    expect(await page.evaluate(() => document.querySelector('footer')!.getBoundingClientRect().bottom <= document.querySelector('.consent')!.getBoundingClientRect().top + 1)).toBe(true); // the end of the page is not covered
+  });
+});
+test('every answer carries the security headers, and unused doors are closed', async ({ page, request }) => {
+  for (const path of ['./', './privacy', './nope', './robots.txt']) { const h = (await request.get(path)).headers(); expect(h['content-security-policy']).toContain("default-src 'none'"); expect(h['content-security-policy']).toContain("frame-ancestors 'none'"); expect(h['x-frame-options']).toBe('DENY'); expect(h['x-content-type-options']).toBe('nosniff'); expect(h['referrer-policy']).toBe('same-origin'); expect(h['strict-transport-security']).toContain('max-age='); expect(h['cross-origin-opener-policy']).toBe('same-origin'); expect(h['permissions-policy']).toContain('camera=()'); expect(h['x-powered-by']).toBeUndefined(); }
+  await page.goto('./'); const src = await page.locator('img').first().getAttribute('src'); expect((await request.get(`./_next/image?url=${encodeURIComponent(src!)}&w=1920&q=75`)).status()).toBe(404);
+  for (const p of ['./.env', './.git/config', './package.json', './sync.json', './%2e%2e/package.json']) expect((await request.get(p)).status(), p).toBe(404); for (const method of ['POST', 'PUT', 'DELETE']) expect((await request.fetch('./', { method })).status(), method).toBe(405);
+  const t = await (await request.get('./.well-known/security.txt')).text(); expect(t).toMatch(/^Contact: https:\/\/github\.com\//); expect(+new Date(/Expires: (.*)/.exec(t)![1])).toBeGreaterThan(Date.now());
+});
+test('hostile file names, files and stored data do nothing', async ({ page }) => {
+  const evil = '<img src=x onerror=window.hacked=1>"\'><script>window.hacked=1</script>'; await open(page, [photo(`${evil}.png`), photo('fine.png')]); await expect(cards(page)).toHaveCount(2);
+  const svg = { name: 'code.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9" onload="window.hacked=1"><script>window.hacked=1</script></svg>') }; await page.locator('#file').setInputFiles([svg]); await expect(page.locator('.say')).toContainText('not photos'); await expect(cards(page)).toHaveCount(2);
+  const wait = page.waitForEvent('download'); await page.getByRole('button', { name: 'Save this photo' }).click(); expect((await wait).suggestedFilename()).not.toMatch(/[<>"'/\\]/);
+  await page.evaluate(n => { const pic = 'data:image/jpeg;base64,AA', e = { id: 'a', name: n, at: 1, w: 1, h: 1, saved: 0, before: pic, after: pic, params: { nm: 1e12, light: n } }; localStorage.setItem('nir-history-choice', 'yes'); localStorage.setItem('nir-history', JSON.stringify([e, { ...e, id: 'b', before: 'data:image/svg+xml,<svg onload=window.hacked=1>' }, { ...e, id: 'c', after: 'javascript:window.hacked=1' }, null, 5])); localStorage.setItem('nir-usage', JSON.stringify({ presets: { [n]: 9 } })); localStorage.setItem('nir-camera', '{"nm":1e300,"grain":-1e300,"__proto__":{"x":1}}'); }, evil);
+  await page.goto('./history'); await expect(cards(page)).toHaveCount(1); await expect(page.locator('.cap p')).toContainText('1000 nm'); await page.goto('./'); await page.getByRole('button', { name: 'Try the sample' }).click(); await expect(page.locator('.stage canvas').first()).toBeVisible(); expect(await page.evaluate(() => 'hacked' in window)).toBe(false);
 });
 test('the security policy blocks other hosts', async ({ page }) => {
   await page.goto('./'); const blocked = page.evaluate(() => new Promise(ok => { addEventListener('securitypolicyviolation', e => ok(e.effectiveDirective), { once: true }); const i = new Image(); i.src = 'http://127.0.0.2:9/x.png'; setTimeout(() => ok('nothing blocked'), 3000); }));

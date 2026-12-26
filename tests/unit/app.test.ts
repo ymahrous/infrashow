@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { crc32 } from 'node:zlib';
 import { EXPORT_DEFAULTS, exportName, restoreExport } from '../../lib/export';
-import { DEFAULTS, PRESETS, restore, samePreset } from '../../lib/presets';
+import { DEFAULTS, PRESETS, RANGE, restore, samePreset } from '../../lib/presets';
 import { ZipWriter } from '../../lib/zip';
 
 test('ZIP files are valid, and equal names are kept apart', async () => {
@@ -33,4 +33,8 @@ test('history keeps nothing before a yes, and nothing after a no', async () => {
   history.clear(); // forget the previous test
   add('early'); assert.deepEqual([...m.keys()], []); history.choose(false); add('later'); assert.deepEqual([...m.keys()], ['nir-history-choice']);
   history.choose(true); add('kept'); assert.deepEqual(ids(), ['kept']); m.delete('nir-history-choice'); history.remove('kept'); add('waiting'); assert.deepEqual(ids(), []); history.choose(true); assert.deepEqual(ids(), ['waiting']);
+});
+test('stored numbers stay within what the controls allow', () => {
+  const p = restore('{"nm":1e300,"width":-5,"ev":99,"grain":-3,"read":1e9,"falloff":1e9}'); assert.deepEqual([p.nm, p.width, p.ev, p.grain, p.read, p.falloff], [1000, 10, 2, 0, 20, 2]); assert.deepEqual(Object.keys(RANGE).sort(), Object.entries(DEFAULTS).filter(([, v]) => typeof v === 'number').map(([k]) => k).sort());
+  assert.ok(exportName('x'.repeat(5000), DEFAULTS, EXPORT_DEFAULTS).length < 130); assert.doesNotMatch(exportName('../../etc\\passwd\0', DEFAULTS, EXPORT_DEFAULTS), /[\\/\0]|\.\./);
 });
