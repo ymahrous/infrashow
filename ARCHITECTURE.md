@@ -43,8 +43,8 @@ Everything above runs in the visitor's browser, on the main thread, one photo at
 | `/privacy` | `app/privacy/page.tsx` | Privacy policy |
 | `/terms` | `app/terms/page.tsx` | Terms and conditions |
 
-`app/layout.tsx` adds the header, footer, fonts, workspace and, on Vercel, the two measuring scripts. `app/globals.css` holds the design tokens and all styles.
-`app/robots.ts`, `app/sitemap.ts`, `app/manifest.ts` and `app/llms.txt/route.ts` serve crawlers and installers.
+`app/layout.tsx` adds the header, footer, fonts, workspace and, on Vercel, the consent banner. `app/globals.css` holds the design tokens and all styles.
+`app/.well-known/security.txt/route.ts`, `app/robots.ts`, `app/sitemap.ts`, `app/manifest.ts` and `app/llms.txt/route.ts` serve crawlers and installers.
 
 ## Components
 
@@ -58,6 +58,7 @@ Everything above runs in the visitor's browser, on the main thread, one photo at
 | `components/MaterialPanel.tsx` | Material list and brush for Fix areas |
 | `components/SpectrumChart.tsx` | Reflectance chart, drawn as SVG |
 | `components/Explorer.tsx` | Live demo on Behind the scenes |
+| `components/Measure.tsx` | Consent banner, and the two measuring scripts after a yes |
 | `components/HistoryAsk.tsx` | Asks once whether to keep a history |
 | `components/HistoryView.tsx` | History and usage page |
 | `components/HomeGuide.tsx` | Explanations under the simulator |
@@ -88,7 +89,8 @@ Everything above runs in the visitor's browser, on the main thread, one photo at
 | `lib/site.ts` | Owner, dates (shown as month and year), page titles, descriptions and structured data |
 | `lib/faq.ts` | Questions and answers, shared by the pages, structured data and `llms.txt` |
 | `lib/sources.ts` | Outside links, and the GitHub issues page as the contact. The only file that may hold them |
-| `lib/csp.ts` | Security policy: the page may only talk to its own site |
+| `lib/csp.ts` | Security policy and headers: the page may only talk to its own site |
+| `lib/consent.ts` | The visitor's answer about measuring |
 
 The engine in `lib/nir` has no browser code, so it runs in Node for tests. Spectra are arrays of 66 values, from 400 to
 1,050 nm in 10 nm steps. Noise uses a fixed seed, so the same photo and settings always give the same picture.
@@ -102,6 +104,7 @@ The engine in `lib/nir` has no browser code, so it runs in Node for tests. Spect
 | `nir-history-choice` | Yes or no | When the visitor answers |
 | `nir-history` | Up to 60 small previews with settings | Only after a yes |
 | `nir-usage` | Usage counts | Only after a yes |
+| `nir-measure` | Yes or no to counting visits | When the visitor answers |
 
 Vercel's measuring scripts store nothing.
 
@@ -113,6 +116,7 @@ Vercel's measuring scripts store nothing.
 | `scripts/install-hooks.mjs` | Turns on the check before each commit |
 | `scripts/build-vercel.mjs` | What Vercel runs: checks the settings, runs the quick checks, builds, then checks the result |
 | `scripts/check-standalone.mjs` | Fails on outside services, keys, workers or extra packages |
+| `scripts/check-secrets.mjs` | Fails on secrets, and on packages without a known source and fingerprint |
 | `scripts/check-seo.mjs` | Starts the built site and reads every page by address, as a crawler would |
 | `scripts/make-images.mjs` | Retakes the app pictures, share image and icons |
 | `scripts/sample-scene.py` | Draws the sample scene |

@@ -20,7 +20,7 @@ photographs it with a modelled silicon camera. Everything runs in the browser an
 - **History only if you agree,** kept in the browser and easy to clear
 - **Works on any screen,** from folded phones to 4K monitors, in light and dark themes
 - **Private by design:** photos never leave the device, and there are no accounts, cookies or advertising. Visits are counted
-  without identifying anyone
+  only after a yes, and without identifying anyone
 
 ## Quick start
 
@@ -74,6 +74,7 @@ Sources and caveats are in [tests/reference/SOURCES.md](tests/reference/SOURCES.
 | `npm run sync` | After any change: page dates, every check and every test |
 | `npm test` | Quick checks: in step, types, standalone, NIR model and unit tests |
 | `npm run check:sync` | Are code, docs, tests and SEO in step? Runs before each commit and each deployment |
+| `npm run test:security` | No secrets, and only fingerprinted packages. Add `-- --history` to scan every commit |
 | `npm run test:nir` | NIR model tests |
 | `npm run build` | Production build. Run it before the next three commands |
 | `npm run test:seo` | Titles, links, structured data, legal links and sitemap |
@@ -88,6 +89,7 @@ proves it. `npm install` turns on a check that stops a commit when this was skip
 | [CONSTITUTION.md](CONSTITUTION.md) | Principles that every change must respect |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | How the app is built and where things are |
 | [AGENTS.md](AGENTS.md) | Working rules for coding agents and contributors |
+| [SECURITY.md](SECURITY.md) | How to report a hole, the protections and the latest audit |
 | [CLAUDE.md](CLAUDE.md) | Entry point for Claude |
 
 **Add a look:** add an entry to `PRESETS` in `lib/presets.ts`.
@@ -112,6 +114,7 @@ require "All checks passed".
 **Good to know**
 
 - Vercel's free Hobby plan is for personal or non-commercial use. A business needs a paid plan.
+- Visitors are asked before anything is measured, so the figures cover only those who accept.
 - Web Analytics and Speed Insights are described in the privacy policy. Before you use custom events, or anything else that
   records more, update the policy.
 - Both are built in only when the site address is known, so they stay out of local development.
@@ -134,6 +137,11 @@ today. Have a lawyer review them for the countries you focus on.
 
 Open an [issue on GitHub](https://github.com/ymahrous/infrashow/issues). Issues are public, so leave out personal details. The
 site links to the same page, from `ISSUES` in `lib/sources.ts`.
+
+## Security
+
+See [SECURITY.md](SECURITY.md). In the GitHub repository settings, turn on **Private vulnerability reporting**, **Dependabot alerts**
+and **Secret scanning**. In Vercel, set a spending limit if you use a paid plan. Use two-step sign-in for both.
 
 ## Fonts
 

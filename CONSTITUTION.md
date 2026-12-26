@@ -8,7 +8,8 @@ request conflicts with this one, stop and ask the owner. Only the owner, InfraSh
    only when the visitor changes them. New kinds of storage need a line in the privacy policy first.
 3. **The app stands alone.** No servers, keys, accounts, cookies, advertising, workers or outside services, and no runtime
    packages beyond `next`, `react` and `react-dom`. The one exception is Vercel Web Analytics and Speed Insights, which measure
-   visits and loading times. They must never identify a visitor, store anything on a device or touch a photo.
+   visits and loading times. They load only after the visitor agrees, stop as soon as the visitor says no, and must
+   never identify anyone, store anything on a device or touch a photo.
 4. **We say only what is true.** Results are estimates and are described that way. No invented reviews, ratings, users,
    awards or test results.
 5. **The model answers to evidence.** It is tested against published data. Limits are never loosened, and reference data is

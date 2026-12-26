@@ -32,6 +32,7 @@ npm test             # quick checks: in step, types, standalone, model, unit
 npm run test:nir     # after any change in lib/nir
 npm run test:unit
 npm run test:standalone
+npm run test:security  # secrets and package sources; add "-- --history" for every commit
 npm run build        # needed before the next three
 npm run test:seo
 npm run test:e2e     # real browsers; first run npx playwright install
@@ -65,7 +66,17 @@ npm run build:vercel # what Vercel runs: quick checks, build, search checks
   on, update that section and `lib/sources.ts` first.
 - Web Analytics and Speed Insights may only count visits and loading times. Do not add custom events, user identification or
   cookies without the owner's approval and a change to the privacy policy.
+- Both load only through `components/Measure.tsx`, after a yes stored by `lib/consent.ts`. Accept and Decline must look the same.
+- Browser tests answer the consent banner with a no before they start. Use `test.use({ fresh: true })` to test the banner itself.
 - `Referrer-Policy` is `same-origin`, because Speed Insights needs the site's own address. Other sites still get nothing.
+
+## Security
+
+- [SECURITY.md](SECURITY.md) lists the protections. A change that affects one updates it in the same commit.
+- Never put text from a file, address or storage into a page as HTML, and check everything read back from storage.
+- Keep `package-lock.json` complete. If fingerprints go missing, rebuild it in an empty folder with
+  `npm install --package-lock-only`.
+- Do not loosen `lib/csp.ts` without the owner's approval.
 
 ## Design
 
