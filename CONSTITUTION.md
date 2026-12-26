@@ -6,8 +6,9 @@ request conflicts with this one, stop and ask the owner. Only the owner, InfraSh
 1. **Photos stay with their owner.** No photo, preview or file name ever leaves the visitor's device.
 2. **Nothing is kept without a yes.** History and usage counts are stored only after the visitor agrees. Settings are stored
    only when the visitor changes them. New kinds of storage need a line in the privacy policy first.
-3. **The app stands alone.** No servers, keys, accounts, trackers, advertising, workers or outside services, and no runtime
-   packages beyond `next`, `react` and `react-dom`.
+3. **The app stands alone.** No servers, keys, accounts, cookies, advertising, workers or outside services, and no runtime
+   packages beyond `next`, `react` and `react-dom`. The one exception is Vercel Web Analytics and Speed Insights, which measure
+   visits and loading times. They must never identify a visitor, store anything on a device or touch a photo.
 4. **We say only what is true.** Results are estimates and are described that way. No invented reviews, ratings, users,
    awards or test results.
 5. **The model answers to evidence.** It is tested against published data. Limits are never loosened, and reference data is

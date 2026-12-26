@@ -19,7 +19,8 @@ photographs it with a modelled silicon camera. Everything runs in the browser an
 - **Expert settings** for wavelength, light, sensor, grain and glow, out of the way until you want them
 - **History only if you agree,** kept in the browser and easy to clear
 - **Works on any screen,** from folded phones to 4K monitors, in light and dark themes
-- **Private by design:** no accounts, keys, trackers, server routes or outside services
+- **Private by design:** photos never leave the device, and there are no accounts, cookies or advertising. Visits are counted
+  without identifying anyone
 
 ## Quick start
 
@@ -98,7 +99,9 @@ The settings are in `vercel.json`, and Vercel supplies the site address, so ther
 
 1. Import [the repository](https://github.com/ymahrous/infrashow) at [vercel.com/new](https://vercel.com/new) and press Deploy.
 2. From then on, every change to `main` goes live, and every other branch gets its own preview address.
-3. For your own domain, add it in the project settings and deploy once more, so links, the sitemap and previews use it. Make the
+3. In the Vercel project, open **Analytics** and **Speed Insights** and enable each one, then deploy once more. Without this, the
+   site works but nothing is measured.
+4. For your own domain, add it in the project settings and deploy once more, so links, the sitemap and previews use it. Make the
    address without `www` the main one, because Vercel reports the shortest address to the build.
 
 **Checks come first.** Vercel runs `npm run build:vercel`: the quick checks, the build and the search checks. If one fails,
@@ -109,8 +112,9 @@ require "All checks passed".
 **Good to know**
 
 - Vercel's free Hobby plan is for personal or non-commercial use. A business needs a paid plan.
-- Leave Web Analytics and Speed Insights off, or describe them in the privacy policy first. The security policy also expects
-  no outside scripts.
+- Web Analytics and Speed Insights are described in the privacy policy. Before you use custom events, or anything else that
+  records more, update the policy.
+- Both are built in only when the site address is known, so they stay out of local development.
 - Keep "Enable access to System Environment Variables" on in the project settings. The live build stops without it, because the
   site would not know its own address.
 - If you move to another host, update the host named in `app/privacy/page.tsx` and `lib/sources.ts`.

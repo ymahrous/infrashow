@@ -20,8 +20,9 @@ Everything above runs in the visitor's browser, on the main thread, one photo at
 | Decision | Reason |
 | --- | --- |
 | Next.js with static pages | Pages are readable without JavaScript, are served from Vercel's cache and run no server code |
-| No server, network calls or workers | Photos stay private, nothing needs keys, and there is little to break |
-| Only `next`, `react` and `react-dom` at runtime | Small, auditable and easy to keep safe |
+| No server, network calls or workers of our own | Photos stay private, nothing needs keys, and there is little to break |
+| Few runtime packages: `next`, `react`, `react-dom` and Vercel's two for measuring | Small, auditable and easy to keep safe |
+| Vercel Web Analytics and Speed Insights | Show what people use and how fast it loads, without cookies and from the site's own address |
 | Physical model instead of a trained one | Every step can be explained and tested against published data |
 | Lookup tables per material | The spectrum maths runs a few thousand times instead of once per pixel |
 | History only after a yes | Storing previews on someone's device should be their choice, and in many places the law says so |
@@ -42,7 +43,7 @@ Everything above runs in the visitor's browser, on the main thread, one photo at
 | `/privacy` | `app/privacy/page.tsx` | Privacy policy |
 | `/terms` | `app/terms/page.tsx` | Terms and conditions |
 
-`app/layout.tsx` adds the header, footer, fonts and workspace. `app/globals.css` holds the design tokens and all styles.
+`app/layout.tsx` adds the header, footer, fonts, workspace and, on Vercel, the two measuring scripts. `app/globals.css` holds the design tokens and all styles.
 `app/robots.ts`, `app/sitemap.ts`, `app/manifest.ts` and `app/llms.txt/route.ts` serve crawlers and installers.
 
 ## Components
@@ -101,6 +102,8 @@ The engine in `lib/nir` has no browser code, so it runs in Node for tests. Spect
 | `nir-history-choice` | Yes or no | When the visitor answers |
 | `nir-history` | Up to 60 small previews with settings | Only after a yes |
 | `nir-usage` | Usage counts | Only after a yes |
+
+Vercel's measuring scripts store nothing.
 
 ## Scripts
 

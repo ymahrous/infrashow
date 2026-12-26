@@ -62,7 +62,10 @@ npm run build:vercel # what Vercel runs: quick checks, build, search checks
 - Every page must stay static. A page that needs a server would cost money and could see visitor data.
 - `agentRules` and `agentUpgrade` in `next.config.ts` stop the dev server from writing its own agent files. Leave them off.
 - The privacy policy describes Vercel as the host. If the site moves, or a Vercel feature that handles visitor data is turned
-  on, update that section and `lib/sources.ts` first. Do not add Vercel packages.
+  on, update that section and `lib/sources.ts` first.
+- Web Analytics and Speed Insights may only count visits and loading times. Do not add custom events, user identification or
+  cookies without the owner's approval and a change to the privacy policy.
+- `Referrer-Policy` is `same-origin`, because Speed Insights needs the site's own address. Other sites still get nothing.
 
 ## Design
 
