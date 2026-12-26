@@ -48,6 +48,9 @@ export function reflect(px: Uint8ClampedArray, w: number, h: number, mt: Matte, 
   return out;
 }
 
+/** Electrons that a white pixel collects. More light or a better sensor means more of them, and less visible noise. */
+export const wellSize = (sys: System, p: Params) => 10500 * 2 ** p.lightLevel * sys.qe / .35;
+
 export function expose(sig: Float32Array, w: number, h: number, sys: System, p: Params, px: Uint8ClampedArray, target: Uint8ClampedArray) { // optics, exposure, electrons, tone
   const n = w * h, k = w / 1000, cx = w / 2, cy = h / 2, R2 = cx * cx + cy * cy, led = p.light.startsWith('led');
   let a: Float32Array = new Float32Array(sig);
@@ -56,7 +59,7 @@ export function expose(sig: Float32Array, w: number, h: number, sys: System, p: 
   const H = new Uint32Array(4096); for (let i = 0; i < n; i++) H[Math.min(4095, a[i] * 2048 | 0)]++; let c = 0, j = 4095; while (j > 1 && (c += H[j]) < n * .008) j--;
   const g = .82 / Math.max(.02, j / 2048) * 2 ** p.ev; for (let i = 0; i < n; i++) a[i] *= g;
   if (p.glow > 0) { const hi = new Float32Array(n); for (let i = 0; i < n; i++) hi[i] = Math.min(a[i], 1.6) ** 2.2; const b1 = blur(hi, w, h, 7 * k + .5), b2 = blur(hi, w, h, 26 * k + 1); for (let i = 0; i < n; i++) a[i] = a[i] * (1 - .25 * p.glow) + p.glow * (.28 * b1[i] + .2 * b2[i]); }
-  const well = 10500 * 2 ** (p.lightLevel) * sys.qe / .35, rows = new Float32Array(h), cols = new Float32Array(w); seed = 7; // same scene, same noise
+  const well = wellSize(sys, p), rows = new Float32Array(h), cols = new Float32Array(w); seed = 7; // same scene, same noise
   for (let y = 0; y < h; y++) rows[y] = NT[rnd() * 65536 | 0]; for (let x = 0; x < w; x++) cols[x] = NT[rnd() * 65536 | 0];
   let grain: Float32Array | null = null; if (p.grain > 0) { grain = new Float32Array(n); for (let i = 0; i < n; i++) grain[i] = NT[rnd() * 65536 | 0]; grain = blur(grain, w, h, Math.max(.5, .7 * k)); const q = Math.max(.5, .7 * k); for (let i = 0; i < n; i++) grain[i] *= 3.1 * q; }
   const out = target, cir = p.output === 'cir';
