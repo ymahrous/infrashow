@@ -19,12 +19,13 @@ Everything above runs in the visitor's browser, on the main thread, one photo at
 
 | Decision | Reason |
 | --- | --- |
-| Next.js with static pages | Pages are readable without JavaScript, and the site can be served by any static host |
+| Next.js with static pages | Pages are readable without JavaScript, are served from Vercel's cache and run no server code |
 | No server, network calls or workers | Photos stay private, nothing needs keys, and there is little to break |
 | Only `next`, `react` and `react-dom` at runtime | Small, auditable and easy to keep safe |
 | Physical model instead of a trained one | Every step can be explained and tested against published data |
 | Lookup tables per material | The spectrum maths runs a few thousand times instead of once per pixel |
 | History only after a yes | Storing previews on someone's device should be their choice, and in many places the law says so |
+| One typeface for the interface | Hanken Grotesk is familiar and easy to read, and one file loads fast |
 | One hue family for all colours | Any two tokens go together, and a test keeps them readable |
 
 ## Pages
@@ -107,8 +108,7 @@ The engine in `lib/nir` has no browser code, so it runs in Node for tests. Spect
 | --- | --- |
 | `scripts/sync.mjs` | Keeps docs, tests, SEO and code in step |
 | `scripts/install-hooks.mjs` | Turns on the check before each commit |
-| `scripts/build-site.mjs` | Builds the static site into `out/` |
-| `scripts/serve.mjs` | Serves `out/` for tests |
+| `scripts/build-vercel.mjs` | What Vercel runs: checks the settings, runs the quick checks, builds, then checks the result |
 | `scripts/check-standalone.mjs` | Fails on outside services, keys, workers or extra packages |
 | `scripts/check-seo.mjs` | Reads the built pages as a crawler would |
 | `scripts/make-images.mjs` | Retakes the app pictures, share image and icons |
@@ -122,11 +122,17 @@ The engine in `lib/nir` has no browser code, so it runs in Node for tests. Spect
 | Folder | What it covers |
 | --- | --- |
 | `tests/nir` | The model against published data, and the whole pipeline on made-up scenes |
-| `tests/unit` | ZIP files, settings, history consent, colours, and wording against the real interface |
+| `tests/unit` | ZIP files, settings, history consent, colours, hosting, and wording against the real interface |
 | `tests/e2e` | The built site in real browsers: every page, screen size, text size and main task |
 | `tests/reference` | Reference data and its sources |
 
 ## Checking and publishing
 
-`.github/workflows/check-and-publish.yml` runs on pull requests, and by hand from the Actions tab. It does not run on
-pushes. A manual run on `main` with the publish box ticked puts the tested files on GitHub Pages once every check passes.
+| Where | When | What runs |
+| --- | --- | --- |
+| Your computer | Before each commit | `npm run check:sync` |
+| GitHub Actions, `.github/workflows/check.yml` | On pull requests, or by hand. Never on pushes | Every check, and the browser tests in three browsers |
+| Vercel, `vercel.json` | On every deployment | `npm run build:vercel`. A failed check leaves the live site as it was |
+
+A deployment to the live site also needs `CONTACT_EMAIL`. `next.config.ts` sends the security policy from `lib/csp.ts` with
+every page.

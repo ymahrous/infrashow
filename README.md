@@ -72,11 +72,11 @@ Sources and caveats are in [tests/reference/SOURCES.md](tests/reference/SOURCES.
 | `npm run dev` | Development server |
 | `npm run sync` | After any change: page dates, every check and every test |
 | `npm test` | Quick checks: in step, types, standalone, NIR model and unit tests |
-| `npm run check:sync` | Are code, docs, tests and SEO in step? Runs before each commit |
+| `npm run check:sync` | Are code, docs, tests and SEO in step? Runs before each commit and each deployment |
 | `npm run test:nir` | NIR model tests |
-| `npm run build:site` | Static site in `out/` |
-| `npm run test:seo` | Titles, links, structured data, legal links and sitemap in `out/` |
-| `npm run test:e2e` | Browser tests on `out/`. First run `npx playwright install` |
+| `npm run build` | Production build. Run it before the next three commands |
+| `npm run test:seo` | Titles, links, structured data, legal links and sitemap |
+| `npm run test:e2e` | Browser tests. First run `npx playwright install` |
 | `npm run images` | Retakes the app pictures, share image and icons |
 
 **One rule covers every change:** tests, search content and documents are updated in the same change, and `npm run sync`
@@ -92,33 +92,34 @@ proves it. `npm install` turns on a check that stops a commit when this was skip
 **Add a look:** add an entry to `PRESETS` in `lib/presets.ts`.
 **Add a material:** add it to the end of `MATS` in `lib/nir/materials.ts`, then give it a spectrum in `fam`, `kmTail` or `curve`.
 
-## Publishing
+## Publishing on Vercel
 
-GitHub Actions checks every pull request. Pushing to a branch does not start it. To publish:
+The settings are in `vercel.json`, so there is nothing to configure by hand except the contact address.
 
-1. In the repository settings, open **Pages** and set Source to "GitHub Actions".
-2. Under **Secrets and variables, Actions, Variables**, add `CONTACT_EMAIL`. The privacy policy and terms show it, and the
-   site is not published without it, because privacy law requires a contact address.
-3. For a custom domain only, also add `SITE_BASE_PATH` with the value `/` and `SITE_URL` with your address, such as
-   `https://example.com`.
-4. Open **Actions, Check and publish, Run workflow**, choose `main` and tick the publish box. The site goes live once every
-   check passes.
+1. Put the project in a GitHub, GitLab or Bitbucket repository, then import it at [vercel.com/new](https://vercel.com/new).
+2. Before the first deployment, add the environment variable `CONTACT_EMAIL`. The privacy policy and terms show it, and the
+   live build stops without it, because privacy law expects a contact address.
+3. Deploy. From then on, every change to `main` goes live, and every other branch gets a private preview address.
+4. For your own domain, add it in the project settings and deploy once more, so links, the sitemap and previews use it.
 
-To block unchecked merges, protect `main` and require "All checks passed".
+**Checks come first.** Vercel runs `npm run build:vercel`: the quick checks, the build and the search checks. If one fails,
+the live site stays as it was. GitHub Actions adds the browser tests in Chromium, Firefox and WebKit on pull requests, or by
+hand from the Actions tab. It does not run on pushes. To make those tests a must, protect `main`, require pull requests and
+require "All checks passed".
 
-To build for another host, set the same values yourself, and update the host named in `app/privacy/page.tsx`:
+**Good to know**
 
-```sh
-SITE_URL=https://example.com CONTACT_EMAIL=you@example.com npm run build:site
-```
+- Vercel's free Hobby plan is for personal or non-commercial use. A business needs a paid plan.
+- Leave Web Analytics and Speed Insights off, or describe them in the privacy policy first. The security policy also expects
+  no outside scripts.
+- The site address comes from Vercel. Set `SITE_URL`, such as `https://example.com`, only to override it.
+- If you move to another host, update the host named in `app/privacy/page.tsx` and `lib/sources.ts`.
 
 ### Being found in search and AI answers
 
 Each public page has its own title, description, canonical link and structured data, and the text is readable without
 JavaScript. The site also has a share image, a sitemap, `robots.txt`, a web app manifest and an `llms.txt` summary.
 After the first publish, add the site to Google Search Console and Bing Webmaster Tools and submit `sitemap.xml` in both.
-On an address such as `name.github.io/infrashow`, crawlers read `robots.txt` only from the top of the host, so a custom
-domain works better.
 
 ## Legal
 
@@ -127,8 +128,8 @@ today. Have a lawyer review them for the countries you focus on.
 
 ## Fonts
 
-The fonts are bundled, so no page view contacts a font service. All three use the SIL Open Font License, included in
-[app/fonts](app/fonts): Krona One for headings, Atkinson Hyperlegible Next for text and STIX Two Text for equations.
+The fonts are bundled, so no page view contacts a font service. Both use the SIL Open Font License, included in
+[app/fonts](app/fonts): Hanken Grotesk for headings and text, and STIX Two Text for equations.
 
 ## Copyright
 

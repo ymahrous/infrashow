@@ -14,12 +14,12 @@ After **any** change to the code, in the same piece of work:
 3. **Documents:** update every document that describes what changed: `README.md`, `AGENTS.md`, `CLAUDE.md`, `ARCHITECTURE.md`
    and, with the owner's approval, `CONSTITUTION.md`. Update the privacy policy and terms if data, storage, hosting or
    ownership changed.
-4. **Pictures:** if the interface looks different, run `npm run build:site`, `npm run images`, then build again.
+4. **Pictures:** if the interface looks different, run `npm run build`, `npm run images`, then build again.
 5. **Prove it:** run `npm run sync`. It moves the page dates, runs every check and test, and records the result in `sync.json`.
    Commit that file with the change.
 
-`npm run check:sync` runs before each commit and in GitHub Actions, and fails if any of this was skipped. A pull request that
-changes `app`, `components` or `lib` must also change a test and a document. If nothing needs updating, say why in a commit
+`npm run check:sync` runs before each commit, on pull requests and before every deployment, and fails if any of this was
+skipped. A pull request that changes `app`, `components` or `lib` must also change a test and a document. If nothing needs updating, say why in a commit
 message line: `Sync-Reviewed: <reason>`. Never edit `sync.json` by hand or bypass the hook.
 
 ## Commands
@@ -32,14 +32,14 @@ npm test             # quick checks: in step, types, standalone, model, unit
 npm run test:nir     # after any change in lib/nir
 npm run test:unit
 npm run test:standalone
-npm run build:site   # static site in out/
-npm run test:seo     # checks out/
-npm run test:e2e     # tests out/ in real browsers; first run npx playwright install
-npm run images       # retakes the app pictures from out/
+npm run build        # needed before the next three
+npm run test:seo
+npm run test:e2e     # real browsers; first run npx playwright install
+npm run images       # retakes the app pictures
+npm run build:vercel # what Vercel runs: quick checks, build, search checks
 ```
 
 `BROWSER=chromium npm run sync` limits the browser tests to one browser; `sync.json` records which ones ran.
-`TARGET=server npm run test:e2e` tests the Next.js server instead. Run `npm run build` before it.
 
 ## Rules that must hold
 
@@ -55,17 +55,19 @@ npm run images       # retakes the app pictures from out/
   `expect.poll`, not `waitForFunction`. Traces stay off for the same reason.
 - `MATS` is addressed by index. Add new materials at the end.
 - Heavy work runs on the main thread. Keep `pause()` between steps so the page can repaint.
-- `SITE_URL`, `SITE_BASE_PATH` and `CONTACT_EMAIL` are read when the site is built, not when it is visited.
-- The site may be served from a subfolder. Use `next/link` for internal links and import pictures instead of writing paths.
+- `SITE_URL` and `CONTACT_EMAIL` are read when the site is built, not when it is visited. On Vercel, `scripts/build-vercel.mjs`
+  fills in `SITE_URL`.
+- Every page must stay static. A page that needs a server would cost money and could see visitor data.
 - `agentRules` and `agentUpgrade` in `next.config.ts` stop the dev server from writing its own agent files. Leave them off.
-- The privacy policy names GitHub Pages as the host. If the site moves, update that section and `lib/sources.ts`.
+- The privacy policy describes Vercel as the host. If the site moves, or a Vercel feature that handles visitor data is turned
+  on, update that section and `lib/sources.ts` first. Do not add Vercel packages.
 
 ## Design
 
 - Colours come only from the tokens at the top of `app/globals.css`. All share one hue, and each has a light and a dark value.
 - Text sizes are in `rem`, never `px`, and nothing is below `.875rem`.
-- `var(--display)` (Krona One) is for headings, the brand and fixed figures. `var(--font)` (Atkinson Hyperlegible Next) is for
-  everything people read or that changes live. `var(--maths)` (STIX Two Text) is for equations.
+- `var(--font)` (Hanken Grotesk) is for everything, with weight 650 and slightly tight spacing for headings and the brand.
+  `var(--maths)` (STIX Two Text) is for equations and citations.
 - One main button per screen. Put rarely used settings in a closed section, with a line of plain help.
 - Every control has a label, keyboard access, visible focus and a target of about 44 px.
 
