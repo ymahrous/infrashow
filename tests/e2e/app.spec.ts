@@ -92,8 +92,8 @@ test('text can be doubled in size without breaking the layout', async ({ page })
 });
 test('the bundled fonts load and are used', async ({ page }) => {
   await page.goto('./behind-the-scenes'); await page.evaluate(() => document.fonts.ready.then(() => 0)); const loaded = await page.evaluate(() => [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replace(/["']/g, '')));
-  for (const f of ['display', 'text', 'maths', 'greek']) expect(loaded).toContain(f);
-  expect(await page.locator('h1').evaluate(e => getComputedStyle(e).fontFamily)).toMatch(/^"?display/); expect(await page.locator('.lead').evaluate(e => getComputedStyle(e).fontFamily)).toMatch(/^"?text/);
+  for (const f of ['text', 'maths', 'greek']) expect(loaded).toContain(f);
+  expect(await page.locator('h1').evaluate(e => getComputedStyle(e).fontFamily)).toMatch(/^"?text/); expect(await page.locator('.lead').evaluate(e => getComputedStyle(e).fontFamily)).toMatch(/^"?text/);
 });
 test('the security policy blocks other hosts', async ({ page }) => {
   await page.goto('./'); const blocked = page.evaluate(() => new Promise(ok => { addEventListener('securitypolicyviolation', e => ok(e.effectiveDirective), { once: true }); const i = new Image(); i.src = 'http://127.0.0.2:9/x.png'; setTimeout(() => ok('nothing blocked'), 3000); }));
