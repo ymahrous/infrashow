@@ -16,6 +16,7 @@ try {
   await page.locator('.panel details').last().scrollIntoViewIfNeeded(); await shot('save'); await page.getByText('Saving options').click();
   await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(300); await shot('looks');
   await page.getByRole('button', { name: 'Fix areas' }).click(); await page.locator('.paint').scrollIntoViewIfNeeded(); await page.evaluate(() => scrollTo(0, 330)); await page.waitForTimeout(400); await shot('fix');
+  await page.getByRole('button', { name: 'Compare' }).click(); await page.getByRole('button', { name: 'Expert', exact: true }).click(); await page.getByRole('tab', { name: 'Filter' }).click(); await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(600); await shot('expert');
   await page.setViewportSize({ width: 1200, height: 900 }); await page.goto(`${url}behind-the-scenes`); await page.waitForTimeout(700);
   const colours = await page.locator('.tiles li').evaluateAll(l => l.map(x => ({ name: x.querySelector('span').textContent, pair: [...x.querySelectorAll('i')].map(i => i.style.background) })));
   await page.addStyleTag({ content: '.explore{padding:28px;background:#faf6f8}' }); await page.locator('.explore').screenshot({ path: 'docs/spectrum.png' });

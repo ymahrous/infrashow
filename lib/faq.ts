@@ -8,6 +8,7 @@ export const FAQS: { group: string; items: Question[] }[] = [
     { q: 'Does InfraShow track me?', a: 'Not unless you agree, and even then it does not identify you. If you accept, Vercel, the web host, records things like the page, rough location, type of browser and loading time. There are no cookies or advertising, and photos are never part of it. You can change your answer under Privacy choices at the bottom of any page.' },
     { q: 'Do I need an account or an infrared camera?', a: 'No. InfraShow needs only a modern web browser and an ordinary colour photo. There is no account, sign-up or payment.' },
     { q: 'Which photos work best?', a: 'Outdoor scenes with leaves, blue sky and water show the strongest near-infrared effect. Sharp, well-exposed photos work better than dark or heavily filtered ones, because the simulator judges materials by colour and texture.' },
+    { q: 'What is the difference between Simple and Expert?', a: 'Simple gives you four ready-made looks and a few plain sliders. Expert shows every setting for light, filter, sensor, lens and picture, with exact numbers and live graphs. Both make the same quality of picture, and you can switch at any time without losing your work.' },
     { q: 'How do I ask a question or report a problem?', a: 'Open an issue on the InfraShow page on GitHub, which needs a free GitHub account. Say what you did and what you saw instead of what you expected. Issues are public, so leave out personal details and add a photo only if anyone may see it.' }
   ] },
   { group: 'Accuracy', items: [

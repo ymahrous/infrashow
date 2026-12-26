@@ -12,7 +12,7 @@ export default function Page() {
       <div className="wrap"><div className="legal">
         <section><h2>Who is responsible</h2><p>{OWNER} owns and runs this site. For anything on this page, <a href={ISSUES} rel="noopener">open an issue on GitHub</a>.</p></section>
         <section><h2>What stays on your device</h2><p>Your browser stores these items. {OWNER} never receives them.</p><ul className="points">
-          <li><strong>Your settings</strong> for looks and saving, so they are there next time. They are stored only when you change them.</li>
+          <li><strong>Your settings</strong> for looks and saving, and whether you use Simple or Expert, so they are there next time. They are stored only when you change them.</li>
           <li><strong>Your history</strong>, only if you say yes: small previews, file names, dates, settings and usage counts.</li>
           <li><strong>Your answers</strong> to the questions about history and about counting visits.</li></ul>
           <p>They stay until you delete them. You can clear or switch off history on the <Link href="/history">History page</Link>, and remove everything by clearing this site’s data in your browser.</p></section>

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import expert from '@/app/images/guide-expert.jpg';
 import fix from '@/app/images/guide-fix.jpg';
 import looks from '@/app/images/guide-looks.jpg';
 import open from '@/app/images/guide-open.jpg';
@@ -16,6 +17,8 @@ const STEPS = [
 ];
 const WORDS = [['Near-infrared', 'Light just past red. Our eyes cannot see it, but many cameras can.'], ['Wavelength', 'A way to tell one kind of light from another, measured in nanometres (nm). Red is about 650 nm, and near-infrared starts at about 700 nm.'], ['Filter', 'A piece of glass that lets some light through and stops the rest. Here it is simulated.'], ['Grain', 'Fine speckles in a picture. Cameras show more of it when there is little light.'], ['Simulation', 'A picture worked out by calculation. It shows how infrared would probably look, not what a real camera recorded.'], ['ZIP file', 'One file that holds many. Double-click it on a computer, or tap it on a phone, to open it.']];
 
+const EXPERT = [['Light', 'What lights the scene, and how much of it there is.'], ['Filter', 'Which infrared light gets through. Buttons set the common filters: 720, 760, 850 and 940 nm.'], ['Camera', 'The sensor and the lens: noise, softness, glow and dark corners.'], ['Picture', 'Colour, brightness, contrast and grain.'], ['Exact numbers', 'Type a number and press Enter, or use the up and down arrow keys. Hold Shift for bigger steps.'], ['Graphs', 'What the camera sees, how bright the picture is, and four calculated values. They update as you change things.']];
+
 export default function Page() {
   return (
     <article className="doc">
@@ -27,13 +30,17 @@ export default function Page() {
         <li><strong>Dreamy film</strong> adds a soft glow and grain, like old infrared film.</li>
         <li><strong>Crisp detail</strong> is plain and sharp, like the cameras used in factories.</li>
         <li><strong>Night camera</strong> is dark and grainy, like security footage.</li></ul></div></section>
-      <section className="wrap"><h2>Words you may meet</h2><dl className="words">{WORDS.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl></section>
-      <section className="band"><div className="wrap"><h2>What if something goes wrong?</h2><ul className="points">
+      <section className="wrap" id="expert"><h2>When you want more control: Expert</h2>
+        <p>Above the looks is a switch with Simple and Expert. Simple is all you need. Expert shows every setting with an exact number, and graphs that follow along. You can switch back at any time, and your picture stays as it is.</p>
+        <img className="shot" src={expert.src} width={expert.width} height={expert.height} alt="Expert, with the photo on the left and tabs for light, filter, camera and picture on the right" loading="lazy" />
+        <dl className="words">{EXPERT.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl></section>
+      <section className="band"><div className="wrap"><h2>Words you may meet</h2><dl className="words">{WORDS.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl></div></section>
+      <section className="wrap"><h2>What if something goes wrong?</h2><ul className="points">
         <li><strong>My photo will not open.</strong> Try a JPEG, PNG or WebP. Some phone formats, such as HEIC, open only in certain browsers.</li>
         <li><strong>The page seems stuck.</strong> Large photos take a few seconds, and saving takes longest. Pick a smaller size under Saving options if it is too slow.</li>
         <li><strong>The result looks grey and flat.</strong> Indoor scenes change little. Try a photo with leaves or blue sky.</li>
         <li><strong>I changed too much.</strong> Pick a look again and every setting goes back to normal.</li></ul>
-        <p>Still curious? See the <Link href={FAQ.path}>questions and answers</Link>, or read <Link href={GUIDE.path}>what near-infrared photography is</Link>.</p></div></section>
+        <p>Still curious? See the <Link href={FAQ.path}>questions and answers</Link>, or read <Link href={GUIDE.path}>what near-infrared photography is</Link>.</p></section>
       <JsonLd graph={pageGraph(HOWTO, 'Article')} />
     </article>
   );
